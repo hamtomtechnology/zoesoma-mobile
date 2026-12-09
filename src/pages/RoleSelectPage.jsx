@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router-dom';
 
 const roles = [
   ['admin', 'Admin'],
-  ['network_user', 'Member'],
+  ['member', 'Member'],
   ['client', 'Client'],
-  ['news_admin', 'CMS'],
-  ['shop_operator', 'Shop']
+  ['cms', 'CMS'],
+  ['shop', 'Shop']
 ];
 
 export default function RoleSelectPage() {
