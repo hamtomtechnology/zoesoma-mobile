@@ -69,7 +69,9 @@ const portalSets = {
 
 export default function PortalsPage() {
   const { user } = useAuthStore();
-  const cards = portalSets[user?.role] || portalSets.client;
+  const cards = ['managing_director', 'project_manager'].includes(user?.role)
+    ? portalSets.managing_director
+    : (portalSets[user?.role] || portalSets.client);
   return <div className="page-stack">
     <header className="page-heading"><div><p className="eyebrow">ZOESOMA WORKSPACE</p><h1>Your portals</h1><p>Open an authorized workspace without changing your existing account or permissions.</p></div></header>
     <section className="portal-grid" aria-label="Authorized portals">

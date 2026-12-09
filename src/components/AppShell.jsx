@@ -8,7 +8,6 @@ import { getData } from '../services/api';
 const roleLinks = {
   network_user: [['home', 'Dashboard', Home], ['network', 'My Network', Network], ['earnings', 'My Earnings', WalletCards], ['membership-card', 'My Membership Card', CreditCard], ['notifications', 'Notifications', Bell], ['account', 'My Profile', UserRound]],
   client: [['home', 'Home', Home], ['projects', 'Projects', Layers3], ['account', 'Account', UserRound]],
-  project_manager: [['home', 'Home', Home], ['projects', 'Projects', Layers3], ['account', 'Account', UserRound]],
   shop_operator: [['home', 'Home', Home], ['shop', 'Shop', ShoppingBag], ['account', 'Account', UserRound]],
   franchise_manager: [['home', 'Home', Home], ['shop', 'Shop', ShoppingBag], ['account', 'Account', UserRound]],
   news_admin: [['home', 'Home', Home], ['admin-news', 'News', Newspaper], ['account', 'Account', UserRound]],
@@ -22,6 +21,18 @@ const roleLinks = {
     ['admin-users', 'Admin Users', UserRound], ['admin-settings', 'System Settings', Settings2], ['account', 'My Profile', UserRound]
   ],
   managing_director: [
+    ['home', 'Dashboard', Home], ['admin-members', 'All Members', UsersRound], ['admin-member-applications', 'Member Applications', ClipboardCheck],
+    ['admin-rank-management', 'Rank Management', WalletCards], ['admin-network-structure', 'Network Structure', Network],
+    ['admin-clients', 'All Clients', UsersRound], ['admin-client-registrations', 'Client Registrations', ClipboardCheck], ['admin-client-inductions', 'Client Inductions', FileText],
+    ['admin-assisted-registrations', 'Assisted Registration', UsersRound], ['admin-promotions', 'Promotions', WalletCards], ['admin-reports', 'Reports', FileBarChart], ['admin-earnings', 'Earnings & Payments', WalletCards], ['admin-activity', 'Activity Log', FileClock],
+    ['admin-projects', 'Client Corner', FileText], ['admin-shop-assignments', 'Shop Assignments', Store],
+    ['admin-news', 'News', Newspaper], ['admin-notifications', 'Notifications', Bell], ['admin-cards', 'Membership Cards', CreditCard],
+    ['admin-users', 'Admin Users', UserRound], ['admin-settings', 'System Settings', Settings2], ['account', 'My Profile', UserRound]
+  ],
+  // Project managers use the same administrative workspace as the Managing
+  // Director, while backend authorization still controls which actions they
+  // may perform.
+  project_manager: [
     ['home', 'Dashboard', Home], ['admin-members', 'All Members', UsersRound], ['admin-member-applications', 'Member Applications', ClipboardCheck],
     ['admin-rank-management', 'Rank Management', WalletCards], ['admin-network-structure', 'Network Structure', Network],
     ['admin-clients', 'All Clients', UsersRound], ['admin-client-registrations', 'Client Registrations', ClipboardCheck], ['admin-client-inductions', 'Client Inductions', FileText],
@@ -49,7 +60,7 @@ export default function AppShell() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const links = roleLinks[user?.role] || roleLinks.client;
-  const isAdmin = user?.role === 'administrator' || user?.role === 'managing_director';
+  const isAdmin = ['administrator', 'managing_director', 'project_manager'].includes(user?.role);
   const [pendingApprovals, setPendingApprovals] = useState({ members: 0, clients: 0, total: 0 });
   const bottomLinks = isAdmin ? ['home', 'admin-members', 'admin-clients', 'admin-cards'].map((key) => links.find((link) => link[0] === key)).filter(Boolean) : links.slice(0, 4);
   const loadPendingApprovals = async () => {

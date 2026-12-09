@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import BrandMark from '../components/BrandMark';
 import { useAuthStore } from '../store/authStore';
 
@@ -13,6 +13,9 @@ export default function LoginPage() {
   const location = useLocation();
   const selectedPortalRole = location.state?.role || null;
   const selectedRole = location.state?.roleLabel || 'Zoe Soma workspace';
+  // Do not allow a direct refresh/bookmark of /login to bypass role selection.
+  // The selected portal role is required for the backend role check below.
+  if (!selectedPortalRole) return <Navigate to="/role-select" replace />;
   const submit = async (event) => { event.preventDefault(); try { await login(email.trim(), password, selectedPortalRole); navigate('/'); } catch { /* error is rendered by the store */ } };
   return <main className="auth-page"><section className="auth-card">
     <button type="button" className="auth-back" onClick={() => navigate('/role-select')} aria-label="Back to role selection" title="Back to role selection"><ArrowLeft size={20} /></button><BrandMark /><p className="eyebrow">{selectedRole.toUpperCase()}</p><h1 className="auth-title">Welcome back</h1><p className="auth-intro">Sign in to your secure Zoesoma workspace.</p>
