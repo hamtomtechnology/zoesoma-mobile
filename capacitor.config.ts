@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.zoesoma.integratedconsultancy',
-  appName: 'Zoe Soma',
+  appName: 'Zoesoma Consultancy',
   webDir: 'dist',
   server: { androidScheme: 'https' },
   plugins: {
