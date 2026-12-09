@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
-import { SplashScreen } from '@capacitor/splash-screen';
 import AppShell from './components/AppShell';
 import AccountPage from './pages/AccountPage';
 import DashboardPage from './pages/DashboardPage';
@@ -52,12 +51,7 @@ export default function App() {
   useEffect(() => {
     if (ready && introReady) checkForPlayUpdate();
   }, [ready, introReady]);
-  useEffect(() => {
-    if (ready && introReady && Capacitor.isNativePlatform()) {
-      SplashScreen.hide().catch(() => {});
-    }
-  }, [ready, introReady]);
-  if (!ready || !introReady) return Capacitor.isNativePlatform() ? null : <StartupSplash />;
+  if (!ready || !introReady) return <StartupSplash />;
   if (user) return <ProtectedRoutes />;
   return <Routes><Route path="/" element={<InitialOnboardingPage />} /><Route path="/onboarding" element={<ReplayOnboardingPage />} /><Route path="/role-select" element={<RoleSelectPage />} /><Route path="/login" element={<LoginPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>;
 }

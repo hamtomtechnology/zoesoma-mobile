@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: { androidScheme: 'https' },
   plugins: {
-    SplashScreen: { launchAutoHide: false, backgroundColor: '#123A50', showSpinner: false },
+    SplashScreen: { launchAutoHide: true, launchShowDuration: 0, backgroundColor: '#123A50', showSpinner: false },
     StatusBar: { backgroundColor: '#123A50', style: 'LIGHT' }
   }
 };

@@ -32,7 +32,7 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .auth-note { margin: 22px 0 0; color: #718e99; font-size: .76rem; text-align: center; line-height: 1.5; }
 .form-error, .notice--error { padding: 12px 14px; color: #9a3939; border: 1px solid #f1c8c8; border-radius: 11px; background: #fff5f5; font-size: .82rem; }
 .loading-state { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 13px; color: #638392; font-size: .85rem; }
-.startup-splash { position: relative; display: grid; min-height: 100dvh; place-content: center; justify-items: center; overflow: hidden; color: #fff; background: #0c6177; }
+.startup-splash { position: relative; display: grid; min-height: 100dvh; place-content: center; justify-items: center; overflow: hidden; color: #fff; background: #123A50; }
 .startup-splash::before { position: absolute; inset: 0; content: ''; background: radial-gradient(circle at 18% 18%, rgba(81,173,199,.24), transparent 30%), radial-gradient(circle at 85% 82%, rgba(224,138,33,.18), transparent 27%); }
 .startup-splash__logo { position: relative; z-index: 1; display: block; width: min(76vw, 245px); height: auto; filter: drop-shadow(0 12px 20px rgba(1,25,35,.28)); }
 .startup-splash p { position: relative; z-index: 1; margin: 21px 0 0; color: #c8eef1; font-size: .67rem; font-weight: 900; letter-spacing: .28em; }
