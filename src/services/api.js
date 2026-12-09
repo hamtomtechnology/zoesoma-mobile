@@ -17,9 +17,21 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) await clearSession();
-    const message = error.response?.data?.message || error.response?.data?.errors?.email?.[0] || 'We could not complete that request.';
+    const responseMessage = error.response?.data?.message || error.response?.data?.errors?.email?.[0];
+    const message = responseMessage
+      || (error.response
+        ? `The server could not complete that request (${error.response.status}).`
+        : 'Unable to reach the Zoe Soma server. Check your internet connection and try again.');
     const normalized = new Error(message);
     normalized.response = error.response;
+    normalized.code = error.code;
+    normalized.requestUrl = error.config?.url;
+    console.warn('[api] request failed', {
+      url: error.config?.baseURL ? `${error.config.baseURL}${error.config.url || ''}` : error.config?.url,
+      status: error.response?.status,
+      code: error.code,
+      message: responseMessage || error.message,
+    });
     return Promise.reject(normalized);
   }
 );
