@@ -55,6 +55,8 @@ const adminSectionLabels = {
   'admin-users': 'Administration'
 };
 
+const rankClass = (rank = '') => String(rank).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entry-level';
+
 export default function AppShell() {
   const { user, logout } = useAuthStore();
   const [open, setOpen] = useState(false);
@@ -82,7 +84,8 @@ export default function AppShell() {
     return () => window.removeEventListener('pending-approvals-changed', refresh);
   }, [isAdmin]);
   const signOut = async () => { await logout(); navigate('/login'); setOpen(false); };
-  return <div className={`app-shell app-shell--${user?.role || 'guest'}`}>
+  const rankTone = user?.role === 'network_user' ? `app-shell-rank--${rankClass(user?.rank)}` : '';
+  return <div className={`app-shell app-shell--${user?.role || 'guest'} ${rankTone}`}>
     <header className="mobile-header"><button className="icon-button" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={22} /></button><BrandMark compact /><NavLink to="/notifications" className="icon-button notification-link" aria-label="Notifications"><Bell size={21} />{isAdmin && pendingApprovals.total > 0 && <span className="notification-badge">{pendingApprovals.total > 99 ? '99+' : pendingApprovals.total}</span>}</NavLink></header>
     <aside className={`side-drawer ${open ? 'side-drawer--open' : ''}`}>
       <div className="drawer-top"><BrandMark /><button className="icon-button icon-button--light drawer-close-button" onClick={() => setOpen(false)} aria-label="Close navigation"><PanelLeftClose size={20} /></button></div>
