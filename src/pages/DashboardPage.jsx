@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, ClipboardCheck, CreditCard, Layers3, RefreshCw, ShieldCheck, Sparkles, UsersRound, WalletCards } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, ClipboardCheck, CreditCard, Gem, Layers3, RefreshCw, ShieldCheck, Sparkles, UsersRound, WalletCards } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getData } from '../services/api';
 import LoadingState from '../components/LoadingState';
 import { useAuthStore } from '../store/authStore';
 
 const roleLabel = (role) => ({ network_user: 'Member', client: 'Client', project_manager: 'Project Manager', shop_operator: 'Shop operator', franchise_manager: 'Franchise manager', administrator: 'Administrator', managing_director: 'Managing Director' }[role] || 'Zoesoma user');
+const rankClass = (rank = '') => String(rank).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entry-level';
+const progressPercent = (progress) => progress?.current != null && progress?.target ? Math.min(100, Math.max(0, Math.round((Number(progress.current) / Number(progress.target)) * 100))) : null;
 
 function Stat({ icon: Icon, label, value, tone = '' }) { return <div className={`stat-card ${tone}`}><span className="stat-icon"><Icon size={19} /></span><div><small>{label}</small><strong>{value ?? '—'}</strong></div></div>; }
 
@@ -16,14 +18,25 @@ export default function DashboardPage() {
   const [error, setError] = useState('');
   const load = async () => { setError(''); try {
     const endpoint = user.role === 'network_user' ? '/member-portal/earnings' : user.role === 'client' ? '/client-portal/dashboard' : user.role === 'administrator' || user.role === 'managing_director' ? '/admin/dashboard' : user.role === 'shop_operator' || user.role === 'franchise_manager' ? '/shop/context' : '/user';
-    setData(await getData(endpoint));
+    if (user.role === 'network_user') {
+      const [earnings, progress, network] = await Promise.all([getData('/member-portal/earnings'), getData('/member-portal/rank-progress'), getData('/member-portal/network')]);
+      setData({ earnings, progress, network });
+    } else setData(await getData(endpoint));
   } catch (e) { setError(e.message); } };
   useEffect(() => { load(); }, [user.role]);
-  const summary = data?.summary || data || {};
+  const memberData = user.role === 'network_user' ? data?.earnings : null;
+  const summary = memberData?.summary || data?.summary || data || {};
+  const memberProgress = user.role === 'network_user' ? data?.progress : null;
+  const memberNetwork = user.role === 'network_user' ? data?.network?.summary : null;
+  const memberProgressValue = progressPercent(memberProgress);
   if (!data && !error) return <LoadingState />;
   return <div className={`page-stack ${isAdmin ? 'admin-dashboard-mobile' : ''}`}>
     <header className="page-heading"><div><p className="eyebrow">{roleLabel(user.role).toUpperCase()} PORTAL</p><h1>Hello, {user.name?.split(' ')[0] || 'there'}</h1><p>Your Zoesoma workspace is ready.</p></div><button className="icon-button icon-button--outlined" onClick={load} aria-label="Refresh dashboard"><RefreshCw size={18} /></button></header>
     {error && <div className="notice notice--error">{error}</div>}
+    {user.role === 'network_user' && <section className={`member-rank-hero member-rank-hero--${rankClass(memberProgress?.current_rank)}`}>
+      <div className="member-rank-hero__copy"><span className="member-rank-hero__eyebrow"><Gem size={15} /> MEMBER JOURNEY</span><h2>{memberProgress?.current_rank || user.rank || 'Entry Level'}</h2><p>{memberProgress?.next_rank ? `Your next milestone is ${memberProgress.next_rank}.` : 'You are at the highest configured rank.'}</p><div className="member-rank-hero__meta"><span><small>APPROVED CLIENTS</small><strong>{memberNetwork?.approved_clients ?? '—'}</strong></span><span><small>NETWORK MEMBERS</small><strong>{memberNetwork?.network_clients ?? memberNetwork?.approved_members ?? '—'}</strong></span></div></div>
+      <div className="member-rank-hero__progress"><div><span>Progress to {memberProgress?.next_rank || 'next milestone'}</span><strong>{memberProgressValue == null ? 'Completed' : `${memberProgressValue}%`}</strong></div>{memberProgressValue != null && <i><b style={{ width: `${memberProgressValue}%` }} /></i>}<p>{memberProgress?.qualification || 'Your approved activity is updated from the live member portal.'}</p></div>
+    </section>}
     <section className="welcome-panel"><div><span className="welcome-kicker"><Sparkles size={15} /> SECURE WORKSPACE</span><h2>One connected business workspace.</h2><p>Access the information and tools permitted for your account from one secure place.</p></div><ShieldCheck size={46} strokeWidth={1.4} /></section>
     <div className="stats-grid">
       {isAdmin ? <>
@@ -32,7 +45,7 @@ export default function DashboardPage() {
         <Stat icon={BriefcaseBusiness} label="Total clients" value={summary.total_clients} />
         <Stat icon={ClipboardCheck} label="Pending clients" value={summary.pending_clients} tone="stat-card--orange" />
       </> : <>
-        <Stat icon={WalletCards} label="Recorded earnings" value={summary.total_earnings ?? summary.totalEarnings} tone="stat-card--orange" />
+        <Stat icon={WalletCards} label="Recorded earnings" value={summary.total_earned ?? summary.total_earnings ?? summary.totalEarnings} tone="stat-card--orange" />
         <Stat icon={BriefcaseBusiness} label="Active projects" value={summary.active_project_count ?? summary.active_projects} />
         <Stat icon={UsersRound} label="Network members" value={summary.network_members ?? summary.total_members} />
         <Stat icon={CreditCard} label="Account status" value={user.status === 'active' ? 'Active' : user.status} tone="stat-card--green" />
