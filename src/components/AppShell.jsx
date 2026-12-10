@@ -1,12 +1,18 @@
 import { Fragment, useEffect, useState } from 'react';
-import { Bell, ClipboardCheck, CreditCard, FileBarChart, FileClock, FileText, Home, Layers3, LogOut, Menu, Network, Newspaper, PanelLeftClose, Settings2, ShoppingBag, Store, UserRound, UsersRound, WalletCards } from 'lucide-react';
+import { Bell, ClipboardCheck, CreditCard, FileBarChart, FileClock, FileText, Home, Layers3, LogOut, Menu, Network, Newspaper, PanelLeftClose, Settings2, ShoppingBag, Store, TrendingUp, UserRound, UserPlus, UsersRound, WalletCards } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import BrandMark from './BrandMark';
 import { useAuthStore } from '../store/authStore';
 import { getData } from '../services/api';
 
 const roleLinks = {
-  network_user: [['home', 'Dashboard', Home], ['network', 'My Network', Network], ['earnings', 'My Earnings', WalletCards], ['membership-card', 'My Membership Card', CreditCard], ['notifications', 'Notifications', Bell], ['account', 'My Profile', UserRound]],
+  network_user: [
+    ['home', 'Dashboard', Home],
+    ['register-client', 'Register Client', UserPlus], ['clients', 'My Clients', UsersRound],
+    ['earnings', 'My Earnings', WalletCards], ['membership-card', 'My Membership Card', CreditCard], ['promotions', 'Promotions', TrendingUp],
+    ['register-member', 'Register Member', UserPlus], ['members', 'My Members', UsersRound], ['network', 'My Network', Network], ['progress', 'My Progress', TrendingUp],
+    ['notifications', 'Notifications', Bell], ['account', 'My Profile', UserRound], ['settings', 'Settings', Settings2]
+  ],
   client: [['home', 'Home', Home], ['projects', 'Projects', Layers3], ['account', 'Account', UserRound]],
   shop_operator: [['home', 'Home', Home], ['shop', 'Shop', ShoppingBag], ['account', 'Account', UserRound]],
   franchise_manager: [['home', 'Home', Home], ['shop', 'Shop', ShoppingBag], ['account', 'Account', UserRound]],
@@ -55,6 +61,15 @@ const adminSectionLabels = {
   'admin-users': 'Administration'
 };
 
+const memberSectionLabels = {
+  home: 'Overview',
+  'register-client': 'Client management',
+  earnings: 'Member workspace',
+  'register-member': 'Member management',
+  network: 'Network',
+  notifications: 'Account'
+};
+
 const rankClass = (rank = '') => String(rank).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entry-level';
 
 export default function AppShell() {
@@ -64,7 +79,8 @@ export default function AppShell() {
   const links = roleLinks[user?.role] || roleLinks.client;
   const isAdmin = ['administrator', 'managing_director', 'project_manager'].includes(user?.role);
   const [pendingApprovals, setPendingApprovals] = useState({ members: 0, clients: 0, total: 0 });
-  const bottomLinks = isAdmin ? ['home', 'admin-members', 'admin-clients', 'admin-cards'].map((key) => links.find((link) => link[0] === key)).filter(Boolean) : links.slice(0, 4);
+  const bottomKeys = isAdmin ? ['home', 'admin-members', 'admin-clients', 'admin-cards'] : user?.role === 'network_user' ? ['home', 'network', 'earnings'] : links.slice(0, 3).map(([key]) => key);
+  const bottomLinks = bottomKeys.map((key) => links.find((link) => link[0] === key)).filter(Boolean);
   const loadPendingApprovals = async () => {
     if (!isAdmin) return;
     try {
@@ -90,7 +106,7 @@ export default function AppShell() {
     <aside className={`side-drawer ${open ? 'side-drawer--open' : ''}`}>
       <div className="drawer-top"><BrandMark /><button className="icon-button icon-button--light drawer-close-button" onClick={() => setOpen(false)} aria-label="Close navigation"><PanelLeftClose size={20} /></button></div>
       <div className="profile-chip"><span className="avatar">{user?.name?.slice(0, 2).toUpperCase()}</span><span><strong>{user?.name || 'Zoesoma user'}</strong><small>{user?.rank || user?.role?.replaceAll('_', ' ')}</small></span></div>
-      <nav className="drawer-nav">{links.map(([key, label, Icon]) => { const count = key === 'admin-member-applications' ? pendingApprovals.members : key === 'admin-client-registrations' ? pendingApprovals.clients : 0; return <Fragment key={key}>{isAdmin && adminSectionLabels[key] && <p className="drawer-section-label">{adminSectionLabels[key]}</p>}<NavLink to={key === 'home' ? '/' : `/${key}`} onClick={() => setOpen(false)} className={({ isActive }) => `drawer-link ${isActive ? 'is-active' : ''}`}><Icon size={19} /><span>{label}</span>{isAdmin && count > 0 && <i className="nav-pending-badge">{count > 99 ? '99+' : count}</i>}</NavLink></Fragment>; })}</nav>
+      <nav className="drawer-nav">{links.map(([key, label, Icon]) => { const count = key === 'admin-member-applications' ? pendingApprovals.members : key === 'admin-client-registrations' ? pendingApprovals.clients : 0; const section = isAdmin ? adminSectionLabels[key] : memberSectionLabels[key]; return <Fragment key={key}>{section && <p className="drawer-section-label">{section}</p>}<NavLink to={key === 'home' ? '/' : `/${key}`} onClick={() => setOpen(false)} className={({ isActive }) => `drawer-link ${isActive ? 'is-active' : ''}`}><Icon size={19} /><span>{label}</span>{isAdmin && count > 0 && <i className="nav-pending-badge">{count > 99 ? '99+' : count}</i>}</NavLink></Fragment>; })}</nav>
       <button className="drawer-logout" onClick={signOut}><LogOut size={18} /> Sign out</button>
     </aside>
     {open && <button className="drawer-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
