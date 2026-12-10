@@ -36,6 +36,24 @@ function filterApprovalNotifications(notifications, memberQueue, clientQueue) {
   });
 }
 
+function approvalOutcome(notification) {
+  const text = `${notification?.type || ''} ${notification?.title || ''} ${notification?.message || ''}`.toLowerCase();
+  if (/\b(rejected|declined|denied|not approved|unsuccessful)\b/.test(text)) return 'rejected';
+  if (/\b(approved|accepted|successful|successfully approved|activated)\b/.test(text)) return 'approved';
+  return null;
+}
+
+function filterMemberApprovalNotifications(notifications) {
+  return recordsOf(notifications).filter((notification) => {
+    const text = `${notification?.type || ''} ${notification?.title || ''} ${notification?.message || ''}`.toLowerCase();
+    const outcome = approvalOutcome(notification);
+    if (!outcome) return false;
+    // Do not surface submission/pending notices in the member's outcome inbox.
+    if (/\b(pending|submitted|awaiting|under review)\b/.test(text) && !/\b(rejected|declined|denied|not approved)\b/.test(text)) return false;
+    return /\b(registration|application|approval|approved|rejected|declined|denied|activated)\b/.test(text);
+  });
+}
+
 const rankClass = (rank = '') => String(rank).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entry-level';
 const rankLabel = (rank = '') => String(rank || 'Entry Level').replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 const initials = (name = '') => String(name || 'ZS').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'ZS';
@@ -147,7 +165,12 @@ export default function DataPage({ type }) {
     if (type === 'notifications' && (user?.role === 'administrator' || user?.role === 'managing_director')) {
       const [notifications, memberQueue, clientQueue] = await Promise.all([getData(endpoint), getData('/admin/member-applications?status=pending&per_page=1000'), getData('/admin/clients?status=pending&per_page=1000')]);
       setData(filterApprovalNotifications(notifications, memberQueue, clientQueue));
-    } else setData(await getData(endpoint));
+    } else {
+      const notifications = await getData(endpoint);
+      setData(type === 'notifications' && user?.role === 'network_user'
+        ? filterMemberApprovalNotifications(notifications)
+        : notifications);
+    }
   } catch (e) { setError(e.message); } };
   const dismissNotification = async (notificationId) => {
     if (!notificationId || deletingId) return;
@@ -160,5 +183,6 @@ export default function DataPage({ type }) {
   };
   useEffect(() => { load(); }, [endpoint]);
   const notificationRows = type === 'notifications' ? recordsOf(data) : [];
-  return <div className={`page-stack data-page data-page--${type}`}><header className="page-heading"><div><p className="eyebrow">{config.eyebrow}</p><h1>{config.title}</h1><p>{config.description}</p></div><button className="icon-button icon-button--outlined" onClick={load} aria-label="Refresh"><RefreshCw size={18} /></button></header>{error && <div className="notice notice--error">{error}</div>}{!data && !error ? <LoadingState /> : type === 'network' ? <MemberNetworkView data={data} /> : type === 'earnings' ? <MemberEarningsView data={data} /> : type === 'progress' ? <MemberProgressView data={data} /> : type === 'clients' || type === 'members' ? <MemberRecordList data={data} type={type} /> : type === 'promotions' ? <PromotionList data={data} /> : type === 'notifications' ? <section className="notification-list">{notificationRows.length === 0 ? <div className="empty-state"><CheckCircle2 size={26} /><strong>No pending approval notifications</strong><p>Approval requests disappear here after they are approved or rejected.</p></div> : notificationRows.map((notification) => { const reviewPath = notification.type === 'client_registration_submitted' ? '/admin-client-registrations' : notification.type === 'member_registration_submitted' || notification.type === 'initial_diamond_submitted' ? '/admin-member-applications' : null; return <article className="notification-card" key={notification.id}><span className="notification-card__icon"><Bell size={18} /></span><div><strong>{notification.title || 'Notification'}</strong><p>{notification.message || 'A new update is available.'}</p><small>{notification.created_at ? new Date(notification.created_at).toLocaleString() : 'Recent update'}</small>{reviewPath && <Link className="notification-card__action" to={reviewPath}>Review request</Link>}</div><button className="notification-card__dismiss" type="button" onClick={() => dismissNotification(notification.id)} disabled={deletingId === notification.id} aria-label="Dismiss notification" title="Dismiss notification"><X size={17} /></button></article>; })}</section> : <section className="data-surface"><div className="data-surface__title"><span>Live backend data</span><small>Only information authorized for this account is shown.</small></div><pre>{JSON.stringify(data || {}, null, 2)}</pre></section>}</div>;
+  const memberNotifications = user?.role === 'network_user';
+  return <div className={`page-stack data-page data-page--${type}`}><header className="page-heading"><div><p className="eyebrow">{config.eyebrow}</p><h1>{config.title}</h1><p>{config.description}</p></div><button className="icon-button icon-button--outlined" onClick={load} aria-label="Refresh"><RefreshCw size={18} /></button></header>{error && <div className="notice notice--error">{error}</div>}{!data && !error ? <LoadingState /> : type === 'network' ? <MemberNetworkView data={data} /> : type === 'earnings' ? <MemberEarningsView data={data} /> : type === 'progress' ? <MemberProgressView data={data} /> : type === 'clients' || type === 'members' ? <MemberRecordList data={data} type={type} /> : type === 'promotions' ? <PromotionList data={data} /> : type === 'notifications' ? <section className="notification-list">{notificationRows.length === 0 ? <div className="empty-state"><CheckCircle2 size={26} /><strong>{memberNotifications ? 'No approval updates yet' : 'No pending approval notifications'}</strong><p>{memberNotifications ? 'Approved or rejected registration outcomes will appear here.' : 'Approval requests disappear here after they are approved or rejected.'}</p></div> : notificationRows.map((notification) => { const reviewPath = notification.type === 'client_registration_submitted' ? '/admin-client-registrations' : notification.type === 'member_registration_submitted' || notification.type === 'initial_diamond_submitted' ? '/admin-member-applications' : null; const outcome = memberNotifications ? approvalOutcome(notification) : null; const notificationTitle = notification.title || (outcome === 'approved' ? 'Registration approved' : outcome === 'rejected' ? 'Registration rejected' : 'Notification'); return <article className="notification-card" key={notification.id}><span className={`notification-card__icon ${outcome ? `notification-card__icon--${outcome}` : ''}`}>{outcome === 'approved' ? <CheckCircle2 size={18} /> : outcome === 'rejected' ? <X size={18} /> : <Bell size={18} />}</span><div><strong>{notificationTitle}</strong><p>{notification.message || (outcome === 'approved' ? 'Your registration request was approved.' : outcome === 'rejected' ? 'Your registration request was rejected.' : 'A new update is available.')}</p><small>{notification.created_at ? new Date(notification.created_at).toLocaleString() : 'Recent update'}</small>{reviewPath && <Link className="notification-card__action" to={reviewPath}>Review request</Link>}</div><button className="notification-card__dismiss" type="button" onClick={() => dismissNotification(notification.id)} disabled={deletingId === notification.id} aria-label="Dismiss notification" title="Dismiss notification"><X size={17} /></button></article>; })}</section> : <section className="data-surface"><div className="data-surface__title"><span>Live backend data</span><small>Only information authorized for this account is shown.</small></div><pre>{JSON.stringify(data || {}, null, 2)}</pre></section>}</div>;
 }

@@ -282,6 +282,8 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .notification-list { display: grid; gap: 10px; }
 .notification-card { display: flex; align-items: flex-start; gap: 13px; padding: 16px; border: 1px solid #d7e8ec; border-radius: 16px; background: #fff; box-shadow: 0 5px 14px rgba(18,58,80,.05); }
 .notification-card__icon { display: inline-grid; flex: 0 0 auto; place-items: center; width: 38px; height: 38px; color: #b86612; border-radius: 12px; background: #fff1df; }
+.notification-card__icon--approved { color: #16845c; background: #e6f6ef; }
+.notification-card__icon--rejected { color: #a33f45; background: #fff0f0; }
 .notification-card__dismiss { display: inline-grid; flex: 0 0 auto; place-items: center; width: 34px; height: 34px; margin-left: auto; color: #5e8190; border: 1px solid #cfe4e8; border-radius: 10px; background: linear-gradient(145deg, #fff 0%, #edf8fa 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 0 rgba(18,58,80,.08), 0 3px 0 rgba(18,58,80,.06), 0 7px 12px rgba(18,58,80,.08); cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, color .15s ease; }
 .notification-card__dismiss:hover { color: #a33f45; }
 .notification-card__dismiss:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.82), 0 1px 3px rgba(18,58,80,.08); }
