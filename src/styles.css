@@ -439,6 +439,23 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .earning-member-copy small, .earning-member-values small { color: #78949e; font-size: .68rem; }
 .earning-member-values { text-align: right; }
 .earning-member-values b { color: #0b627a; font-size: .84rem; }
+.member-earnings-page { display: grid; gap: 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.member-earnings-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.member-earnings-heading h2 { margin: 2px 0 5px; color: #123a50; font-size: 1.15rem; }
+.member-earnings-heading p:not(.eyebrow) { margin: 0; color: #6b8995; font-size: .76rem; line-height: 1.45; }
+.member-earnings-count { padding: 7px 10px; color: var(--rank-primary, #186278); border-radius: 99px; background: var(--rank-soft, #e9f4f6); font-size: .68rem; font-weight: 800; white-space: nowrap; }
+.member-earning-records { display: grid; overflow: hidden; border: 1px solid #d7e8ec; border-radius: 15px; }
+.member-earning-record { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-bottom: 1px solid #e3eff1; background: linear-gradient(145deg,#fff,#f7fcfd); }
+.member-earning-record:last-child { border-bottom: 0; }
+.member-earning-record > div:first-child { display: grid; min-width: 0; gap: 3px; }
+.member-earning-record > div:first-child strong { overflow: hidden; color: #123a50; font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+.member-earning-record > div:first-child small { overflow: hidden; color: #78949e; font-size: .67rem; text-overflow: ellipsis; white-space: nowrap; }
+.member-earning-record__amount { display: grid; justify-items: end; gap: 5px; flex: 0 0 auto; }
+.member-earning-record__amount > strong { color: var(--rank-primary, #186278); font-size: .84rem; white-space: nowrap; }
+.earning-status { padding: 4px 7px; border-radius: 99px; color: #a36010; background: #fff1df; font-size: .61rem; font-weight: 800; text-transform: capitalize; white-space: nowrap; }
+.earning-status--paid { color: #16845c; background: #e6f6ef; }
+.earning-status--reversed { color: #a33f45; background: #fff0f0; }
 .earning-detail-backdrop { position: fixed; z-index: 60; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(7,39,50,.62); }
 .earning-detail-modal { position: relative; display: grid; gap: 14px; width: min(100%, 720px); max-height: min(86dvh, 760px); overflow: auto; padding: 25px; border-radius: 20px; background: #fff; box-shadow: 0 24px 60px rgba(7,39,50,.3); }
 .earning-detail-modal h2 { margin: 0; color: #123a50; }

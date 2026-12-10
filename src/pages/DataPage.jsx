@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, CheckCircle2, ChevronRight, Network as NetworkIcon, RefreshCw, ShieldCheck, TrendingUp, UsersRound, X } from 'lucide-react';
+import { Bell, CheckCircle2, ChevronRight, Network as NetworkIcon, RefreshCw, ShieldCheck, TrendingUp, UsersRound, WalletCards, X } from 'lucide-react';
 import { deleteData, getData } from '../services/api';
 import LoadingState from '../components/LoadingState';
 import { useAuthStore } from '../store/authStore';
@@ -102,6 +102,44 @@ function PromotionList({ data }) {
   return <section className="member-record-list">{rows.length === 0 ? <div className="empty-state"><TrendingUp size={24} /><strong>No promotion records yet</strong><p>Official campaigns and rank promotion records will appear here.</p></div> : rows.map((record, index) => <article className="member-record-card" key={record.id || index}><span className="record-avatar">{initials(record.member_name || record.name)}</span><div><strong>{record.member_name || record.name || 'Promotion record'}</strong><small>{rankLabel(record.previous_rank)} → {rankLabel(record.new_rank || record.rank)}</small><small>{record.reason || record.qualification || 'Qualification criteria recorded by Zoe Soma.'}</small></div><span className="network-rank network-rank--zoelite-agent">{record.status || 'Official'}</span></article>)}</section>;
 }
 
+const earningLabel = (type = '') => ({
+  direct: 'Direct member-registration commission',
+  first_generation: 'First-generation member commission',
+  second_generation: 'Second-generation member commission',
+  third_generation: 'Third-generation member commission',
+  legacy_client_direct: 'Historical direct client earning',
+  legacy_client_first_generation: 'Historical first-generation client earning',
+  legacy_client_second_generation: 'Historical second-generation client earning',
+  legacy_client_third_generation: 'Historical third-generation client earning',
+  direct_annual_client: 'Direct annual-client bonus',
+  first_generation_annual_client: 'First-generation annual-client bonus',
+  second_generation_annual_client: 'Second-generation annual-client bonus'
+}[type] || rankLabel(type));
+
+function MemberEarningsView({ data }) {
+  const [filter, setFilter] = useState('all');
+  const summary = data?.summary || {};
+  const allRecords = Array.isArray(data?.records) ? data.records : [];
+  const records = allRecords.filter((record) => {
+    if (filter === 'all') return true;
+    if (filter === 'promotion') return record.source === 'promotion';
+    if (filter === 'legacy_client') return record.source === 'legacy_client_registration';
+    if (filter === 'unpaid') return ['unpaid', 'pending'].includes(record.payment_status);
+    if (filter === 'paid') return record.payment_status === 'paid';
+    return record.earning_type === filter;
+  });
+  const byType = summary.by_type || {};
+  const cards = [
+    ['Total earnings', summary.total_earned], ['Direct earnings', byType.direct], ['First generation', byType.first_generation],
+    ['Second generation', byType.second_generation], ['Third generation', byType.third_generation], ['Promotion rewards', summary.by_category?.promotion],
+    ['Awaiting payment', summary.unpaid, 'earning-mobile-summary--unpaid'], ['Paid', summary.paid, 'earning-mobile-summary--paid']
+  ];
+  return <div className="member-earnings-page">
+    <section className="earning-mobile-summary">{cards.map(([label, amount, tone]) => <article className={tone || ''} key={label}><span>{label}</span><strong>USD {Number(amount || 0).toFixed(2)}</strong><small>{label === 'Awaiting payment' ? 'Recorded and awaiting payout' : label === 'Paid' ? 'Payment confirmed by administration' : 'Live member ledger'}</small></article>)}</section>
+    <section className="earning-mobile-panel"><div className="member-earnings-heading"><div><p className="eyebrow">LIVE EARNING LEDGER</p><h2>Earning records</h2><p>Historical client earnings remain visible for payment. New standard earnings come from approved member registrations.</p></div><span className="member-earnings-count">{records.length} record{records.length === 1 ? '' : 's'}</span></div><div className="earning-mobile-filters"><label><span className="sr-only">Filter earnings</span><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All earnings</option><option value="legacy_client">Historical client earnings</option><option value="direct">Direct earnings</option><option value="first_generation">First generation</option><option value="second_generation">Second generation</option><option value="third_generation">Third generation</option><option value="promotion">Promotion rewards</option><option value="unpaid">Awaiting payment</option><option value="paid">Paid</option></select></label></div>{records.length === 0 ? <div className="empty-state"><WalletCards size={24} /><strong>{allRecords.length ? 'No matching earnings' : 'No earnings yet'}</strong><p>{allRecords.length ? 'Choose another filter to view available records.' : 'Recorded commissions will appear here after eligible activity is approved.'}</p></div> : <div className="member-earning-records">{records.map((record) => { const isMember = record.source === 'member_registration'; const name = isMember ? record.member_name : record.client_name; const code = isMember ? record.member_code : record.client_code; const status = record.payment_status || 'pending'; return <article key={record.id} className="member-earning-record"><div><strong>{name || (record.source === 'promotion' ? record.promotion_name || 'Promotion reward' : 'Recorded earning')}</strong><small>{code || 'Reference not recorded'}</small><small>{earningLabel(record.source === 'legacy_client_registration' ? `legacy_client_${record.earning_type}` : record.earning_type)} · {record.earned_at ? new Date(record.earned_at).toLocaleDateString() : 'Date not recorded'}</small></div><div className="member-earning-record__amount"><strong>USD {Number(record.amount || 0).toFixed(2)}</strong><span className={`earning-status earning-status--${status}`}>{status === 'unpaid' ? 'Awaiting payment' : status}</span></div></article>; })}</div>}</section>
+  </div>;
+}
+
 export default function DataPage({ type }) {
   const config = configs[type]; const { user } = useAuthStore(); const [data, setData] = useState(null); const [error, setError] = useState(''); const [deletingId, setDeletingId] = useState(null);
   const endpoint = type === 'notifications' ? (user?.role === 'client' ? '/client-portal/notifications' : user?.role === 'administrator' || user?.role === 'managing_director' ? '/admin/notifications' : '/member-portal/notifications') : config.endpoint;
@@ -122,5 +160,5 @@ export default function DataPage({ type }) {
   };
   useEffect(() => { load(); }, [endpoint]);
   const notificationRows = type === 'notifications' ? recordsOf(data) : [];
-  return <div className={`page-stack data-page data-page--${type}`}><header className="page-heading"><div><p className="eyebrow">{config.eyebrow}</p><h1>{config.title}</h1><p>{config.description}</p></div><button className="icon-button icon-button--outlined" onClick={load} aria-label="Refresh"><RefreshCw size={18} /></button></header>{error && <div className="notice notice--error">{error}</div>}{!data && !error ? <LoadingState /> : type === 'network' ? <MemberNetworkView data={data} /> : type === 'progress' ? <MemberProgressView data={data} /> : type === 'clients' || type === 'members' ? <MemberRecordList data={data} type={type} /> : type === 'promotions' ? <PromotionList data={data} /> : type === 'notifications' ? <section className="notification-list">{notificationRows.length === 0 ? <div className="empty-state"><CheckCircle2 size={26} /><strong>No pending approval notifications</strong><p>Approval requests disappear here after they are approved or rejected.</p></div> : notificationRows.map((notification) => { const reviewPath = notification.type === 'client_registration_submitted' ? '/admin-client-registrations' : notification.type === 'member_registration_submitted' || notification.type === 'initial_diamond_submitted' ? '/admin-member-applications' : null; return <article className="notification-card" key={notification.id}><span className="notification-card__icon"><Bell size={18} /></span><div><strong>{notification.title || 'Notification'}</strong><p>{notification.message || 'A new update is available.'}</p><small>{notification.created_at ? new Date(notification.created_at).toLocaleString() : 'Recent update'}</small>{reviewPath && <Link className="notification-card__action" to={reviewPath}>Review request</Link>}</div><button className="notification-card__dismiss" type="button" onClick={() => dismissNotification(notification.id)} disabled={deletingId === notification.id} aria-label="Dismiss notification" title="Dismiss notification"><X size={17} /></button></article>; })}</section> : <section className="data-surface"><div className="data-surface__title"><span>Live backend data</span><small>Only information authorized for this account is shown.</small></div><pre>{JSON.stringify(data || {}, null, 2)}</pre></section>}</div>;
+  return <div className={`page-stack data-page data-page--${type}`}><header className="page-heading"><div><p className="eyebrow">{config.eyebrow}</p><h1>{config.title}</h1><p>{config.description}</p></div><button className="icon-button icon-button--outlined" onClick={load} aria-label="Refresh"><RefreshCw size={18} /></button></header>{error && <div className="notice notice--error">{error}</div>}{!data && !error ? <LoadingState /> : type === 'network' ? <MemberNetworkView data={data} /> : type === 'earnings' ? <MemberEarningsView data={data} /> : type === 'progress' ? <MemberProgressView data={data} /> : type === 'clients' || type === 'members' ? <MemberRecordList data={data} type={type} /> : type === 'promotions' ? <PromotionList data={data} /> : type === 'notifications' ? <section className="notification-list">{notificationRows.length === 0 ? <div className="empty-state"><CheckCircle2 size={26} /><strong>No pending approval notifications</strong><p>Approval requests disappear here after they are approved or rejected.</p></div> : notificationRows.map((notification) => { const reviewPath = notification.type === 'client_registration_submitted' ? '/admin-client-registrations' : notification.type === 'member_registration_submitted' || notification.type === 'initial_diamond_submitted' ? '/admin-member-applications' : null; return <article className="notification-card" key={notification.id}><span className="notification-card__icon"><Bell size={18} /></span><div><strong>{notification.title || 'Notification'}</strong><p>{notification.message || 'A new update is available.'}</p><small>{notification.created_at ? new Date(notification.created_at).toLocaleString() : 'Recent update'}</small>{reviewPath && <Link className="notification-card__action" to={reviewPath}>Review request</Link>}</div><button className="notification-card__dismiss" type="button" onClick={() => dismissNotification(notification.id)} disabled={deletingId === notification.id} aria-label="Dismiss notification" title="Dismiss notification"><X size={17} /></button></article>; })}</section> : <section className="data-surface"><div className="data-surface__title"><span>Live backend data</span><small>Only information authorized for this account is shown.</small></div><pre>{JSON.stringify(data || {}, null, 2)}</pre></section>}</div>;
 }
