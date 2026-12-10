@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, ClipboardCheck, CreditCard, Gem, Layers3, RefreshCw, ShieldCheck, Sparkles, UsersRound, WalletCards } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, ClipboardCheck, CreditCard, Layers3, RefreshCw, ShieldCheck, Sparkles, UsersRound, WalletCards } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getData } from '../services/api';
 import LoadingState from '../components/LoadingState';
+import MineralSymbol from '../components/MineralSymbol';
 import { useAuthStore } from '../store/authStore';
 
 const roleLabel = (role) => ({ network_user: 'Member', client: 'Client', project_manager: 'Project Manager', shop_operator: 'Shop operator', franchise_manager: 'Franchise manager', administrator: 'Administrator', managing_director: 'Managing Director' }[role] || 'Zoesoma user');
@@ -29,13 +30,17 @@ export default function DashboardPage() {
   const memberProgress = user.role === 'network_user' ? data?.progress : null;
   const memberNetwork = user.role === 'network_user' ? data?.network?.summary : null;
   const memberProgressValue = progressPercent(memberProgress);
+  const memberRank = memberProgress?.current_rank || user.rank || 'Entry Level';
+  const hasMemberProgress = memberProgressValue != null;
+  const isHighestRank = rankClass(memberRank) === 'diamond-manager';
+  const visibleProgressValue = hasMemberProgress ? memberProgressValue : (isHighestRank ? 100 : 0);
   if (!data && !error) return <LoadingState />;
   return <div className={`page-stack ${isAdmin ? 'admin-dashboard-mobile' : ''}`}>
     <header className="page-heading"><div><p className="eyebrow">{roleLabel(user.role).toUpperCase()} PORTAL</p><h1>Hello, {user.name?.split(' ')[0] || 'there'}</h1><p>Your Zoesoma workspace is ready.</p></div><button className="icon-button icon-button--outlined" onClick={load} aria-label="Refresh dashboard"><RefreshCw size={18} /></button></header>
     {error && <div className="notice notice--error">{error}</div>}
-    {user.role === 'network_user' && <section className={`member-rank-hero member-rank-hero--${rankClass(memberProgress?.current_rank)}`}>
-      <div className="member-rank-hero__copy"><span className="member-rank-hero__eyebrow"><Gem size={15} /> MEMBER JOURNEY</span><h2>{memberProgress?.current_rank || user.rank || 'Entry Level'}</h2><p>{memberProgress?.next_rank ? `Your next milestone is ${memberProgress.next_rank}.` : 'You are at the highest configured rank.'}</p><div className="member-rank-hero__meta"><span><small>APPROVED CLIENTS</small><strong>{memberNetwork?.approved_clients ?? '—'}</strong></span><span><small>NETWORK MEMBERS</small><strong>{memberNetwork?.network_clients ?? memberNetwork?.approved_members ?? '—'}</strong></span></div></div>
-      <div className="member-rank-hero__progress"><div><span>Progress to {memberProgress?.next_rank || 'next milestone'}</span><strong>{memberProgressValue == null ? 'Completed' : `${memberProgressValue}%`}</strong></div>{memberProgressValue != null && <i><b style={{ width: `${memberProgressValue}%` }} /></i>}<p>{memberProgress?.qualification || 'Your approved activity is updated from the live member portal.'}</p></div>
+    {user.role === 'network_user' && <section className={`member-rank-hero member-rank-hero--${rankClass(memberRank)}`}>
+      <div className="member-rank-hero__copy"><span className="member-rank-hero__eyebrow"><MineralSymbol rank={memberRank} /> MEMBER JOURNEY</span><h2>{memberRank}</h2><p>{memberProgress?.next_rank ? `Your next milestone is ${memberProgress.next_rank}.` : 'You are at the highest configured rank.'}</p><div className="member-rank-hero__meta"><span><small>APPROVED CLIENTS</small><strong>{memberNetwork?.approved_clients ?? '—'}</strong></span><span><small>NETWORK MEMBERS</small><strong>{memberNetwork?.network_clients ?? memberNetwork?.approved_members ?? '—'}</strong></span></div></div>
+      <div className={`member-rank-hero__progress ${hasMemberProgress ? '' : 'is-reference-only'}`}><div><span>{memberProgress?.next_rank ? `Progress to ${memberProgress.next_rank}` : 'Rank standing'}</span><strong>{hasMemberProgress ? `${memberProgressValue}%` : (isHighestRank ? '100%' : '—')}</strong></div><i><b style={{ width: `${visibleProgressValue}%` }} /></i><p>{memberProgress?.qualification || (isHighestRank ? 'Diamond Manager rank achieved.' : 'Progress criteria are maintained by the live Member Portal.')}</p></div>
     </section>}
     <section className="welcome-panel"><div><span className="welcome-kicker"><Sparkles size={15} /> SECURE WORKSPACE</span><h2>One connected business workspace.</h2><p>Access the information and tools permitted for your account from one secure place.</p></div><ShieldCheck size={46} strokeWidth={1.4} /></section>
     <div className="stats-grid">

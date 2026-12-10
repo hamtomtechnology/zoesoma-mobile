@@ -75,11 +75,11 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .app-shell--shop_operator, .app-shell--franchise_manager { --portal-deep: #062f3c; --portal-primary: #186278; }
 .app-shell--administrator, .app-shell--managing_director { --portal-deep: #073e4e; --portal-primary: #0c6177; }
 .app-shell--client { --portal-deep: #0a4052; --portal-primary: #186278; }
-.app-shell--network_user { --portal-deep: #123d63; --portal-primary: #4d8fd8; --rank-gradient: linear-gradient(135deg, #174b8d, #4d8fd8); --rank-glow: rgba(77,143,216,.25); }
-.app-shell-rank--entry-level { --portal-deep: #073e4e; --portal-primary: #3298b4; --rank-gradient: linear-gradient(135deg, #15596d, #51adc7); --rank-glow: rgba(81,173,199,.25); }
-.app-shell-rank--agent { --portal-deep: #123d63; --portal-primary: #4d8fd8; --rank-gradient: linear-gradient(135deg, #174b8d, #4d8fd8); --rank-glow: rgba(77,143,216,.25); }
-.app-shell-rank--zoelite-agent { --portal-deep: #211053; --portal-primary: #8e5bee; --rank-gradient: linear-gradient(135deg, #4d259e, #8e5bee); --rank-glow: rgba(142,91,238,.27); }
-.app-shell-rank--diamond-manager { --portal-deep: #24145f; --portal-primary: #654db2; --rank-gradient: linear-gradient(135deg, #24145f, #654db2); --rank-glow: rgba(101,77,178,.28); }
+.app-shell--network_user { --portal-deep: #073e4e; --portal-primary: #186278; }
+.app-shell-rank--entry-level { --portal-deep: #073e4e; --portal-primary: #186278; --rank-primary: #186278; --rank-secondary: #51adc7; --rank-soft: #ddf5fa; --rank-border: #9dd5e2; --rank-icon-bg: #ecfbfe; --rank-accent: #ff9e3d; --rank-gradient: linear-gradient(135deg, #15596d, #51adc7); --rank-glow: rgba(81,173,199,.27); --rank-hero-start: #15596d; --rank-hero-end: #3298b4; }
+.app-shell-rank--agent { --portal-deep: #123d63; --portal-primary: #1f5fae; --rank-primary: #1f5fae; --rank-secondary: #4d8fd8; --rank-soft: #edf5ff; --rank-border: #b9d7f5; --rank-icon-bg: #f1f7ff; --rank-accent: #ff9e3d; --rank-gradient: linear-gradient(135deg, #174b8d, #4d8fd8); --rank-glow: rgba(77,143,216,.27); --rank-hero-start: #174b8d; --rank-hero-end: #3478c2; }
+.app-shell-rank--zoelite-agent { --portal-deep: #211053; --portal-primary: #6c3bd1; --rank-primary: #6c3bd1; --rank-secondary: #8e5bee; --rank-soft: #f3eeff; --rank-border: #dacbff; --rank-icon-bg: #f6f1ff; --rank-accent: #ff9e3d; --rank-gradient: linear-gradient(135deg, #4d259e, #8e5bee); --rank-glow: rgba(142,91,238,.27); --rank-hero-start: #4d259e; --rank-hero-end: #8052df; }
+.app-shell-rank--diamond-manager { --portal-deep: #24145f; --portal-primary: #24145f; --rank-primary: #24145f; --rank-secondary: #654db2; --rank-soft: #f1edff; --rank-border: #c8bcf1; --rank-icon-bg: #f5f1ff; --rank-accent: #ff9e3d; --rank-gradient: linear-gradient(135deg, #24145f, #654db2); --rank-glow: rgba(101,77,178,.28); --rank-hero-start: #211053; --rank-hero-end: #53388f; }
 .mobile-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 66px; padding: 0 18px; background: rgba(245,247,250,.9); border-bottom: 1px solid #dcebed; backdrop-filter: blur(16px); }
 .mobile-header .brand-mark--compact { border: 1px solid #cfe4e8; border-radius: 12px; background: linear-gradient(145deg, #fff 0%, #eef9fa 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 0 rgba(18,58,80,.08), 0 4px 0 rgba(18,58,80,.06), 0 8px 15px rgba(18,58,80,.1); }
 .icon-button { width: 42px; height: 42px; color: #186278; border-radius: 12px; }
@@ -121,6 +121,7 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .member-rank-hero__copy, .member-rank-hero__progress { position: relative; z-index: 1; padding: 24px 25px; }
 .member-rank-hero__copy { border-right: 1px solid rgba(255,255,255,.16); }
 .member-rank-hero__eyebrow { display: inline-flex; align-items: center; gap: 7px; color: color-mix(in srgb, var(--rank-accent, #ff9e3d) 86%, white); font-size: .66rem; font-weight: 900; letter-spacing: .16em; }
+.member-rank-hero__eyebrow .mineral-symbol { width: 22px; height: 22px; filter: drop-shadow(0 3px 5px rgba(4,10,40,.28)); }
 .member-rank-hero h2 { margin: 12px 0 8px; color: #fff; font-size: clamp(1.55rem, 6vw, 2.4rem); letter-spacing: -.045em; }
 .member-rank-hero__copy > p { max-width: 420px; margin: 0; color: rgba(255,255,255,.78); font-size: .8rem; line-height: 1.5; }
 .member-rank-hero__meta { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 22px; }
@@ -134,10 +135,22 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .member-rank-hero__progress i { display: block; height: 9px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.18); }
 .member-rank-hero__progress i b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--rank-accent, #ff9e3d), #ffe0a9); }
 .member-rank-hero__progress p { margin: 12px 0 0; color: rgba(255,255,255,.76); font-size: .72rem; line-height: 1.5; }
+.member-rank-hero__progress.is-reference-only i { background: rgba(255,255,255,.13); }
+.member-rank-hero__progress.is-reference-only i b { opacity: .45; }
 .member-rank-hero--entry-level { --rank-hero-start: #15596d; --rank-hero-end: #3298b4; --rank-primary: #186278; --rank-secondary: #51adc7; --rank-border: #9dd5e2; --rank-soft: #ddf5fa; --rank-glow: rgba(81,173,199,.24); --rank-accent: #ff9e3d; }
-.member-rank-hero--agent { --rank-hero-start: #174b8d; --rank-hero-end: #3478c2; --rank-border: #b9d7f5; --rank-glow: rgba(77,143,216,.25); --rank-accent: #ffad52; }
-.member-rank-hero--zoelite-agent { --rank-hero-start: #4d259e; --rank-hero-end: #8052df; --rank-border: #dacbff; --rank-glow: rgba(142,91,238,.25); --rank-accent: #ffb15e; }
-.member-rank-hero--diamond-manager { --rank-hero-start: #24145f; --rank-hero-end: #654db2; --rank-border: #c8bcf1; --rank-glow: rgba(101,77,178,.27); --rank-accent: #f6c56f; }
+.member-rank-hero--agent { --rank-hero-start: #174b8d; --rank-hero-end: #3478c2; --rank-border: #b9d7f5; --rank-glow: rgba(77,143,216,.27); --rank-accent: #ff9e3d; }
+.member-rank-hero--zoelite-agent { --rank-hero-start: #4d259e; --rank-hero-end: #8052df; --rank-border: #dacbff; --rank-glow: rgba(142,91,238,.27); --rank-accent: #ff9e3d; }
+.member-rank-hero--diamond-manager { --rank-hero-start: #211053; --rank-hero-end: #53388f; --rank-border: #c8bcf1; --rank-glow: rgba(101,77,178,.28); --rank-accent: #ff9e3d; }
+.mineral-symbol { width: 1em; height: 1em; flex: 0 0 auto; overflow: visible; filter: drop-shadow(0 3px 4px rgba(13,39,59,.12)); }
+.mineral-symbol .gem-main { fill: var(--gem-main, var(--rank-primary, #186278)); }
+.mineral-symbol .gem-light { fill: var(--gem-light, rgba(255,255,255,.52)); }
+.mineral-symbol .gem-deep { fill: var(--gem-deep, color-mix(in srgb, var(--rank-primary, #186278) 76%, #101c37)); }
+.mineral-symbol .gem-line { fill: none; stroke: var(--gem-line, rgba(255,255,255,.66)); stroke-width: 1.4; }
+.mineral-symbol .gem-shine { fill: none; stroke: var(--gem-shine, rgba(255,255,255,.78)); stroke-width: 1.6; }
+.mineral-normal_member { --gem-main: #51adc7; --gem-light: #d9f8ff; --gem-deep: #186278; --gem-line: rgba(16,92,113,.48); --gem-shine: rgba(255,255,255,.92); }
+.mineral-agent { --gem-main: #1f5fae; --gem-light: #b9d7f5; --gem-deep: #164d93; --gem-line: rgba(255,255,255,.64); --gem-shine: rgba(255,255,255,.88); }
+.mineral-zoelite_agent { --gem-main: #8e5bee; --gem-light: #dacbff; --gem-deep: #5a2dac; --gem-line: rgba(255,255,255,.68); --gem-shine: rgba(255,255,255,.86); }
+.mineral-diamond_manager { --gem-main: #654db2; --gem-light: #ffd18a; --gem-deep: #24145f; --gem-line: rgba(255,255,255,.7); --gem-shine: rgba(255,220,159,.9); }
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .stat-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; color: #123a50; border: 1px solid #cfe4e8; border-radius: 16px; background: linear-gradient(145deg, #fff 0%, #f2fafb 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.98), inset 0 -3px 0 rgba(18,58,80,.06), 0 5px 0 rgba(18,58,80,.07), 0 12px 22px rgba(18,58,80,.09); transform: translateY(0); transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease; }
 .stat-card:hover { border-color: #9bcbd5; transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.99), inset 0 -3px 0 rgba(18,58,80,.06), 0 7px 0 rgba(18,58,80,.07), 0 17px 28px rgba(18,58,80,.13); }
