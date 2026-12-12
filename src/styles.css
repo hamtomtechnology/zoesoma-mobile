@@ -576,6 +576,13 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .assisted-mobile-choice span { flex-basis: 100%; }
 .assisted-mobile-choice button { padding: 9px 12px; color: #186278; border: 1px solid #c8dce1; border-radius: 10px; background: #fff; font-weight: 700; cursor: pointer; }
 .assisted-mobile-choice button.is-selected { color: #fff; border-color: #186278; background: #186278; }
+.assisted-mobile-payment { display: grid; gap: 12px; padding: 16px; border: 1px solid #d7e8ec; border-radius: 16px; background: linear-gradient(145deg, #fff, #f3fafb); }
+.assisted-mobile-payment h3 { margin: 3px 0 0; color: #123a50; font-size: 1rem; }
+.assisted-mobile-payment p:not(.eyebrow) { margin: 4px 0 0; color: #638392; font-size: .74rem; line-height: 1.45; }
+.assisted-mobile-payment-options { display: grid; gap: 8px; }
+.assisted-mobile-payment-options label { display: flex; align-items: center; gap: 9px; padding: 11px 12px; color: #164c61; border: 1px solid #cfe4e8; border-radius: 11px; background: #fff; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.assisted-mobile-payment-options label:has(input:checked) { color: #fff; border-color: #186278; background: #186278; }
+.assisted-mobile-payment-options input { accent-color: #186278; }
 .assisted-mobile-consent { padding: 12px; color: #5e8190; border-radius: 10px; background: #f3fafb; font-size: .75rem; }
 .assisted-mobile-consent label { display: flex; align-items: center; gap: 8px; }
 .assisted-mobile-subheading { padding-top: 5px; border-top: 1px solid #e3eff1; }
