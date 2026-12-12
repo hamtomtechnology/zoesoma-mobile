@@ -40,6 +40,25 @@ export const useAuthStore = create((set) => ({
       throw error;
     }
   },
+  activate: async (email, setupToken, password) => {
+    set({ loading: true, error: '' });
+    try {
+      const response = await api.post('/activation/password', {
+        email,
+        setup_token: setupToken,
+        password,
+        password_confirmation: password,
+        device_name: 'Zoesoma Mobile'
+      });
+      const { token, user } = response.data.data;
+      await saveSession(token, user);
+      set({ user, ready: true, loading: false });
+      return user;
+    } catch (error) {
+      set({ loading: false, error: error.message || 'Unable to activate this account.' });
+      throw error;
+    }
+  },
   logout: async () => {
     try { await api.post('/logout'); } catch { /* local logout still completes */ }
     await clearSession();

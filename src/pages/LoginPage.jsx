@@ -26,5 +26,6 @@ export default function LoginPage() {
       <button className="primary-button" disabled={loading}>{loading ? 'Signing in…' : <>Sign in <ArrowRight size={18} /></>}</button>
     </form>
     <p className="auth-note">Use the same authorized credentials as your existing Zoesoma portal.</p>
+    <button type="button" className="auth-secondary-link" onClick={() => navigate('/activate')}>New account? Activate with SMS OTP</button>
   </section></main>;
 }

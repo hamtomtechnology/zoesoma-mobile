@@ -6,6 +6,7 @@ import AccountPage from './pages/AccountPage';
 import DashboardPage from './pages/DashboardPage';
 import DataPage from './pages/DataPage';
 import LoginPage from './pages/LoginPage';
+import ActivationPage from './pages/ActivationPage';
 import NotFoundPage from './pages/NotFoundPage';
 import PortalsPage from './pages/PortalsPage';
 import AdminResourcePage, { configs as adminConfigs } from './pages/AdminResourcePage';
@@ -54,5 +55,5 @@ export default function App() {
   }, [ready, introReady]);
   if (!ready || !introReady) return <StartupSplash />;
   if (user) return <ProtectedRoutes />;
-  return <Routes><Route path="/" element={<InitialOnboardingPage />} /><Route path="/onboarding" element={<ReplayOnboardingPage />} /><Route path="/role-select" element={<RoleSelectPage />} /><Route path="/login" element={<LoginPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>;
+  return <Routes><Route path="/" element={<InitialOnboardingPage />} /><Route path="/onboarding" element={<ReplayOnboardingPage />} /><Route path="/role-select" element={<RoleSelectPage />} /><Route path="/login" element={<LoginPage />} /><Route path="/activate" element={<ActivationPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>;
 }

@@ -984,6 +984,28 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 @keyframes onboarding-curve-top-in { from { opacity: 0; transform: translate3d(36px,-28px,0) scale(.78); } to { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
 @keyframes onboarding-curve-bottom-in { from { opacity: 0; transform: translate3d(-32px,30px,0) scale(.78); } to { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .onboarding-visual__curve--one, .onboarding-visual__curve--two { animation: none; } }
+
+/* SMS account activation */
+.auth-secondary-link { align-self: center; margin-top: 14px; padding: 6px 10px; color: #186278; border: 0; background: transparent; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.auth-secondary-link:hover { color: #0f4254; text-decoration: underline; }
+.activation-page { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at top right, rgba(81,173,199,.2), transparent 34%), #123a50; }
+.activation-card { position: relative; width: min(100%, 470px); padding: clamp(28px, 7vw, 48px); border: 1px solid #d6e8eb; border-radius: 28px; background: #fff; box-shadow: 0 28px 70px rgba(2,34,49,.25); }
+.activation-card .brand-mark { display: flex; margin: 0 auto; }
+.activation-card > .eyebrow, .activation-card > .auth-title, .activation-card > .auth-intro { text-align: center; }
+.activation-card .eyebrow { margin-top: 25px; }
+.activation-steps { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 24px 0 3px; }
+.activation-steps span { display: grid; place-items: center; width: 25px; height: 25px; color: #78939d; border: 1px solid #c8dce1; border-radius: 50%; font-size: .72rem; font-weight: 900; }
+.activation-steps span.is-current { color: #fff; border-color: #186278; background: #186278; }
+.activation-steps span.is-done { color: #186278; border-color: #9dd5e2; background: #e9f7f8; }
+.activation-steps i { width: 40px; height: 2px; background: #dcebed; }
+.activation-resend { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 12px; color: #186278; border: 1px solid #c8dce1; border-radius: 12px; background: #f7fcfd; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.activation-resend:disabled { opacity: .55; cursor: wait; }
+.form-success { padding: 12px 14px; color: #176a4b; border: 1px solid #bde4d2; border-radius: 11px; background: #f0fbf5; font-size: .82rem; line-height: 1.5; }
+@media (max-width: 600px) {
+  .activation-page { min-height: 100dvh; place-items: center; padding: 16px; }
+  .activation-card { width: 100%; padding: 31px 21px 25px; border-radius: 25px; }
+  .activation-card .brand-mark { width: 148px; height: 62px; }
+}
 .onboarding-controls { right: 0; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .onboarding-controls .onboarding-progress { justify-content: center; }
 .onboarding-navigation { display: flex; align-items: center; justify-content: center; gap: 12px; }
