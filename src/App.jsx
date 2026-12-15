@@ -1,38 +1,142 @@
-import { useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { Capacitor } from '@capacitor/core';
-import AppShell from './components/AppShell';
-import AccountPage from './pages/AccountPage';
-import DashboardPage from './pages/DashboardPage';
-import DataPage from './pages/DataPage';
-import LoginPage from './pages/LoginPage';
-import ActivationPage from './pages/ActivationPage';
-import NotFoundPage from './pages/NotFoundPage';
-import PortalsPage from './pages/PortalsPage';
-import AdminResourcePage, { configs as adminConfigs } from './pages/AdminResourcePage';
-import MembershipCardsPage from './pages/MembershipCardsPage';
-import MemberCardPage from './pages/MemberCardPage';
-import AdminRecordDetailPage from './pages/AdminRecordDetailPage';
-import AdminRankManagementPage from './pages/AdminRankManagementPage';
-import AdminAssistedRegistrationPage from './pages/AdminAssistedRegistrationPage';
-import AdminReportsPage from './pages/AdminReportsPage';
-import AdminPromotionsPage from './pages/AdminPromotionsPage';
-import AdminClientCornerPage from './pages/AdminClientCornerPage';
-import AdminNetworkStructurePage from './pages/AdminNetworkStructurePage';
-import AdminEarningsPage from './pages/AdminEarningsPage';
-import AdminNewsPage from './pages/AdminNewsPage';
-import OnboardingPage from './pages/OnboardingPage';
-import RoleSelectPage from './pages/RoleSelectPage';
-import StartupSplash from './pages/StartupSplash';
-import MemberRegistrationPage from './pages/MemberRegistrationPage';
-import { useAuthStore } from './store/authStore';
-import { checkForPlayUpdate } from './services/appUpdate';
+import { useEffect, useState } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
+import AppShell from "./components/AppShell";
+import AccountPage from "./pages/AccountPage";
+import DashboardPage from "./pages/DashboardPage";
+import DataPage from "./pages/DataPage";
+import LoginPage from "./pages/LoginPage";
+import ActivationPage from "./pages/ActivationPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import PortalsPage from "./pages/PortalsPage";
+import AdminResourcePage, {
+  configs as adminConfigs,
+} from "./pages/AdminResourcePage";
+import MembershipCardsPage from "./pages/MembershipCardsPage";
+import MemberCardPage from "./pages/MemberCardPage";
+import AdminRecordDetailPage from "./pages/AdminRecordDetailPage";
+import AdminRankManagementPage from "./pages/AdminRankManagementPage";
+import AdminAssistedRegistrationPage from "./pages/AdminAssistedRegistrationPage";
+import AdminReportsPage from "./pages/AdminReportsPage";
+import AdminPromotionsPage from "./pages/AdminPromotionsPage";
+import AdminClientCornerPage from "./pages/AdminClientCornerPage";
+import AdminNetworkStructurePage from "./pages/AdminNetworkStructurePage";
+import AdminEarningsPage from "./pages/AdminEarningsPage";
+import AdminNewsPage from "./pages/AdminNewsPage";
+import OnboardingPage from "./pages/OnboardingPage";
+import RoleSelectPage from "./pages/RoleSelectPage";
+import StartupSplash from "./pages/StartupSplash";
+import MemberRegistrationPage from "./pages/MemberRegistrationPage";
+import { useAuthStore } from "./store/authStore";
+import { checkForPlayUpdate } from "./services/appUpdate";
 
-function ProtectedRoutes() { return <Routes><Route element={<AppShell />}><Route index element={<DashboardPage />} /><Route path="login" element={<Navigate to="/" replace />} /><Route path="portals" element={<PortalsPage />} /><Route path="network" element={<DataPage type="network" />} /><Route path="earnings" element={<DataPage type="earnings" />} /><Route path="clients" element={<DataPage type="clients" />} /><Route path="members" element={<DataPage type="members" />} /><Route path="progress" element={<DataPage type="progress" />} /><Route path="promotions" element={<DataPage type="promotions" />} /><Route path="register-client" element={<MemberRegistrationPage type="client" />} /><Route path="register-member" element={<MemberRegistrationPage type="member" />} /><Route path="projects" element={<DataPage type="projects" />} /><Route path="shop" element={<DataPage type="shop" />} /><Route path="account" element={<AccountPage />} /><Route path="profile" element={<AccountPage />} /><Route path="my-profile" element={<AccountPage />} /><Route path="settings" element={<AccountPage />} /><Route path="notifications" element={<DataPage type="notifications" />} /><Route path="membership-card" element={<MemberCardPage />} /><Route path="admin-cards" element={<MembershipCardsPage />} /><Route path="admin-rank-management" element={<AdminRankManagementPage />} /><Route path="admin-promotions" element={<AdminPromotionsPage />} /><Route path="admin-network-structure" element={<AdminNetworkStructurePage />} /><Route path="admin-earnings" element={<AdminEarningsPage />} /><Route path="admin-assisted-registrations" element={<AdminAssistedRegistrationPage />} /><Route path="admin-reports" element={<AdminReportsPage />} /><Route path="admin-projects" element={<AdminClientCornerPage />} /><Route path="admin-news" element={<AdminNewsPage />} /><Route path="admin-notifications" element={<DataPage type="notifications" />} /><Route path="admin-members/:recordId" element={<AdminRecordDetailPage type="admin-members" />} /><Route path="admin-clients/:recordId" element={<AdminRecordDetailPage type="admin-clients" />} /><Route path="admin-member-applications/:recordId" element={<AdminRecordDetailPage type="admin-member-applications" />} />{Object.keys(adminConfigs).filter((type) => !['admin-cards', 'admin-rank-management', 'admin-promotions', 'admin-network-structure', 'admin-earnings', 'admin-assisted-registrations', 'admin-reports', 'admin-projects', 'admin-news', 'admin-notifications'].includes(type)).map((type) => <Route key={type} path={type} element={<AdminResourcePage type={type} />} />)}</Route><Route path="*" element={<NotFoundPage />} /></Routes>; }
+function ProtectedRoutes() {
+  return (
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="login" element={<Navigate to="/" replace />} />
+        <Route path="portals" element={<PortalsPage />} />
+        <Route path="network" element={<DataPage type="network" />} />
+        <Route path="earnings" element={<DataPage type="earnings" />} />
+        <Route path="clients" element={<DataPage type="clients" />} />
+        <Route path="members" element={<DataPage type="members" />} />
+        <Route path="progress" element={<DataPage type="progress" />} />
+        <Route path="promotions" element={<DataPage type="promotions" />} />
+        <Route
+          path="register-client"
+          element={<MemberRegistrationPage type="client" />}
+        />
+        <Route
+          path="register-member"
+          element={<MemberRegistrationPage type="member" />}
+        />
+        <Route path="projects" element={<DataPage type="projects" />} />
+        <Route path="shop" element={<DataPage type="shop" />} />
+        <Route path="account" element={<AccountPage />} />
+        <Route path="profile" element={<AccountPage />} />
+        <Route path="my-profile" element={<AccountPage />} />
+        <Route path="settings" element={<AccountPage />} />
+        <Route
+          path="notifications"
+          element={<DataPage type="notifications" />}
+        />
+        <Route path="membership-card" element={<MemberCardPage />} />
+        <Route path="admin-cards" element={<MembershipCardsPage />} />
+        <Route
+          path="admin-rank-management"
+          element={<AdminRankManagementPage />}
+        />
+        <Route path="admin-promotions" element={<AdminPromotionsPage />} />
+        <Route
+          path="admin-network-structure"
+          element={<AdminNetworkStructurePage />}
+        />
+        <Route path="admin-earnings" element={<AdminEarningsPage />} />
+        <Route
+          path="admin-assisted-registrations"
+          element={<AdminAssistedRegistrationPage />}
+        />
+        <Route path="admin-reports" element={<AdminReportsPage />} />
+        <Route path="admin-projects" element={<AdminClientCornerPage />} />
+        <Route
+          path="admin-student-projects"
+          element={<AdminClientCornerPage category="student" />}
+        />
+        <Route path="admin-news" element={<AdminNewsPage />} />
+        <Route
+          path="admin-notifications"
+          element={<DataPage type="notifications" />}
+        />
+        <Route
+          path="admin-members/:recordId"
+          element={<AdminRecordDetailPage type="admin-members" />}
+        />
+        <Route
+          path="admin-clients/:recordId"
+          element={<AdminRecordDetailPage type="admin-clients" />}
+        />
+        <Route
+          path="admin-member-applications/:recordId"
+          element={<AdminRecordDetailPage type="admin-member-applications" />}
+        />
+        {Object.keys(adminConfigs)
+          .filter(
+            (type) =>
+              ![
+                "admin-cards",
+                "admin-rank-management",
+                "admin-promotions",
+                "admin-network-structure",
+                "admin-earnings",
+                "admin-assisted-registrations",
+                "admin-reports",
+                "admin-projects",
+                "admin-student-projects",
+                "admin-news",
+                "admin-notifications",
+              ].includes(type)
+          )
+          .map((type) => (
+            <Route
+              key={type}
+              path={type}
+              element={<AdminResourcePage type={type} />}
+            />
+          ))}
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}
 
 function InitialOnboardingPage() {
   const navigate = useNavigate();
-  return <OnboardingPage onComplete={() => navigate('/role-select', { replace: true })} />;
+  return (
+    <OnboardingPage
+      onComplete={() => navigate("/role-select", { replace: true })}
+    />
+  );
 }
 
 function ReplayOnboardingPage() {
@@ -48,12 +152,23 @@ export default function App() {
       if (!mounted) return;
       window.setTimeout(() => mounted && setIntroReady(true), 950);
     });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [hydrate]);
   useEffect(() => {
     if (ready && introReady) checkForPlayUpdate();
   }, [ready, introReady]);
   if (!ready || !introReady) return <StartupSplash />;
   if (user) return <ProtectedRoutes />;
-  return <Routes><Route path="/" element={<InitialOnboardingPage />} /><Route path="/onboarding" element={<ReplayOnboardingPage />} /><Route path="/role-select" element={<RoleSelectPage />} /><Route path="/login" element={<LoginPage />} /><Route path="/activate" element={<ActivationPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>;
+  return (
+    <Routes>
+      <Route path="/" element={<InitialOnboardingPage />} />
+      <Route path="/onboarding" element={<ReplayOnboardingPage />} />
+      <Route path="/role-select" element={<RoleSelectPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/activate" element={<ActivationPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
