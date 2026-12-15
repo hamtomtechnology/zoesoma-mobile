@@ -14,6 +14,7 @@ const roleLinks = {
     ['notifications', 'Notifications', Bell], ['account', 'My Profile', UserRound], ['settings', 'Settings', Settings2]
   ],
   client: [['home', 'Home', Home], ['projects', 'Projects', Layers3], ['account', 'Account', UserRound]],
+  student: [['home', 'Dashboard', Home], ['projects', 'My Projects', Layers3], ['account', 'My Profile', UserRound]],
   shop_operator: [['home', 'Home', Home], ['shop', 'Shop', ShoppingBag], ['account', 'Account', UserRound]],
   franchise_manager: [['home', 'Home', Home], ['shop', 'Shop', ShoppingBag], ['account', 'Account', UserRound]],
   news_admin: [['home', 'Home', Home], ['admin-news', 'News', Newspaper], ['account', 'Account', UserRound]],

@@ -6,7 +6,7 @@ import LoadingState from '../components/LoadingState';
 import MineralSymbol from '../components/MineralSymbol';
 import { useAuthStore } from '../store/authStore';
 
-const roleLabel = (role) => ({ network_user: 'Member', client: 'Client', project_manager: 'Project Manager', shop_operator: 'Shop operator', franchise_manager: 'Franchise manager', administrator: 'Administrator', managing_director: 'Managing Director' }[role] || 'Zoesoma user');
+const roleLabel = (role) => ({ network_user: 'Member', client: 'Client', student: 'Student', project_manager: 'Project Manager', shop_operator: 'Shop operator', franchise_manager: 'Franchise manager', administrator: 'Administrator', managing_director: 'Managing Director' }[role] || 'Zoesoma user');
 const rankClass = (rank = '') => String(rank).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'entry-level';
 const progressPercent = (progress) => progress?.current != null && progress?.target ? Math.min(100, Math.max(0, Math.round((Number(progress.current) / Number(progress.target)) * 100))) : null;
 
@@ -18,7 +18,7 @@ export default function DashboardPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const load = async () => { setError(''); try {
-    const endpoint = user.role === 'network_user' ? '/member-portal/earnings' : user.role === 'client' ? '/client-portal/dashboard' : user.role === 'administrator' || user.role === 'managing_director' ? '/admin/dashboard' : user.role === 'shop_operator' || user.role === 'franchise_manager' ? '/shop/context' : '/user';
+    const endpoint = user.role === 'network_user' ? '/member-portal/earnings' : user.role === 'client' ? '/client-portal/dashboard' : user.role === 'student' ? '/student-portal/dashboard' : user.role === 'administrator' || user.role === 'managing_director' ? '/admin/dashboard' : user.role === 'shop_operator' || user.role === 'franchise_manager' ? '/shop/context' : '/user';
     if (user.role === 'network_user') {
       const [earnings, progress, network] = await Promise.all([getData('/member-portal/earnings'), getData('/member-portal/rank-progress'), getData('/member-portal/network')]);
       setData({ earnings, progress, network });
@@ -59,7 +59,7 @@ export default function DashboardPage() {
     <section className="section-heading"><div><p className="eyebrow">QUICK ACCESS</p><h2>Continue where you left off</h2></div></section>
     <div className="quick-grid">
       {user.role === 'network_user' && <><Link to="/network" className="quick-card"><UsersRound size={21} /><span>View my network</span><ArrowUpRight size={17} /></Link><Link to="/earnings" className="quick-card"><WalletCards size={21} /><span>Review earnings</span><ArrowUpRight size={17} /></Link></>}
-      {(user.role === 'client' || user.role === 'project_manager') && <Link to="/projects" className="quick-card"><Layers3 size={21} /><span>Open projects</span><ArrowUpRight size={17} /></Link>}
+      {(user.role === 'client' || user.role === 'student' || user.role === 'project_manager') && <Link to="/projects" className="quick-card"><Layers3 size={21} /><span>{user.role === 'student' ? 'Student projects' : 'Open projects'}</span><ArrowUpRight size={17} /></Link>}
       {(user.role === 'shop_operator' || user.role === 'franchise_manager') && <Link to="/shop" className="quick-card"><CreditCard size={21} /><span>Open shop workspace</span><ArrowUpRight size={17} /></Link>}
       {(user.role === 'administrator' || user.role === 'managing_director') && <><Link to="/admin-member-applications" className="quick-card"><ClipboardCheck size={21} /><span>Member applications</span><ArrowUpRight size={17} /></Link><Link to="/admin-client-registrations" className="quick-card"><UsersRound size={21} /><span>Client registrations</span><ArrowUpRight size={17} /></Link><Link to="/admin-cards" className="quick-card"><CreditCard size={21} /><span>Membership cards</span><ArrowUpRight size={17} /></Link><Link to="/admin-notifications" className="quick-card"><ShieldCheck size={21} /><span>Approval notifications</span><ArrowUpRight size={17} /></Link></>}
       <Link to="/account" className="quick-card"><ShieldCheck size={21} /><span>Account and security</span><ArrowUpRight size={17} /></Link>

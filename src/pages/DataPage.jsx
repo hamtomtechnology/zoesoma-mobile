@@ -160,7 +160,7 @@ function MemberEarningsView({ data }) {
 
 export default function DataPage({ type }) {
   const config = configs[type]; const { user } = useAuthStore(); const [data, setData] = useState(null); const [error, setError] = useState(''); const [deletingId, setDeletingId] = useState(null);
-  const endpoint = type === 'notifications' ? (user?.role === 'client' ? '/client-portal/notifications' : user?.role === 'administrator' || user?.role === 'managing_director' ? '/admin/notifications' : '/member-portal/notifications') : config.endpoint;
+  const endpoint = type === 'notifications' ? (user?.role === 'client' ? '/client-portal/notifications' : user?.role === 'administrator' || user?.role === 'managing_director' ? '/admin/notifications' : '/member-portal/notifications') : type === 'projects' && user?.role === 'student' ? '/student-portal/projects' : config.endpoint;
   const load = async () => { setError(''); try {
     if (type === 'notifications' && (user?.role === 'administrator' || user?.role === 'managing_director')) {
       const [notifications, memberQueue, clientQueue] = await Promise.all([getData(endpoint), getData('/admin/member-applications?status=pending&per_page=1000'), getData('/admin/clients?status=pending&per_page=1000')]);

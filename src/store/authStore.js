@@ -2,6 +2,33 @@ import { create } from 'zustand';
 import { api } from '../services/api';
 import { clearSession, getSession, saveSession } from '../services/storage';
 
+const portalRoleGroups = {
+  admin: ['administrator', 'managing_director', 'project_manager'],
+  member: ['network_user'],
+  client: ['client'],
+  student: ['student'],
+  cms: ['news_admin'],
+  shop: ['shop_operator', 'franchise_manager']
+};
+
+const portalNames = {
+  admin: 'Administration',
+  member: 'Member',
+  client: 'Client',
+  student: 'Student',
+  cms: 'News CMS',
+  shop: 'Shop'
+};
+
+const portalDeviceNames = {
+  admin: 'zoe-soma-admin-portal',
+  member: 'zoe-soma-member-portal',
+  client: 'zoe-soma-client-portal',
+  student: 'zoe-soma-student-mobile',
+  cms: 'zoe-soma-news-cms',
+  shop: 'zoe-soma-shop-portal'
+};
+
 export const useAuthStore = create((set) => ({
   user: null,
   ready: false,
@@ -31,8 +58,16 @@ export const useAuthStore = create((set) => ({
   login: async (email, password, portalRole = null) => {
     set({ loading: true, error: '' });
     try {
-      const response = await api.post('/login', { email, password, portal_role: portalRole, device_name: 'Zoesoma Mobile' });
-      const { token, user } = response.data.data;
+      // Keep this request identical to the existing web portals. Portal
+      // selection is validated after the shared API login succeeds.
+      const response = await api.post('/login', { email, password, portal_role: portalRole, device_name: portalDeviceNames[portalRole] || 'zoe-soma-mobile' });
+      const { token, user } = response.data?.data || {};
+      if (!token || !user) throw new Error('The server returned an incomplete sign-in response.');
+      const allowedRoles = portalRole ? portalRoleGroups[portalRole] : null;
+      if (allowedRoles && !allowedRoles.includes(user.role)) {
+        try { await api.post('/logout', {}, { headers: { Authorization: `Bearer ${token}` } }); } catch { /* best-effort server logout */ }
+        throw new Error(`This account is not authorized to access the ${portalNames[portalRole] || 'selected'} portal.`);
+      }
       await saveSession(token, user);
       set({ user, ready: true, loading: false });
     } catch (error) {

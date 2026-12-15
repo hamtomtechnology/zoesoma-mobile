@@ -13,6 +13,10 @@ const portalSets = {
     ['projects', 'Client Portal', 'Investments, projects and project updates.', BriefcaseBusiness],
     ['account', 'Account security', 'Profile and authenticated session controls.', ShieldCheck]
   ],
+  student: [
+    ['projects', 'Student projects', 'View your linked agricultural projects and progress.', BriefcaseBusiness],
+    ['account', 'Account security', 'Profile and authenticated session controls.', ShieldCheck]
+  ],
   project_manager: [
     ['projects', 'Project Manager', 'Batches, assignments and project updates.', Layers3],
     ['account', 'Account security', 'Profile and authenticated session controls.', ShieldCheck]

@@ -6,6 +6,7 @@ const roles = [
   ['admin', 'Admin'],
   ['member', 'Member'],
   ['client', 'Client'],
+  ['student', 'Student'],
   ['cms', 'CMS'],
   ['shop', 'Shop']
 ];
