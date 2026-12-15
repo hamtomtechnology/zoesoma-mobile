@@ -989,10 +989,10 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .auth-secondary-link { align-self: center; margin-top: 14px; padding: 6px 10px; color: #186278; border: 0; background: transparent; font-size: .78rem; font-weight: 800; cursor: pointer; }
 .auth-secondary-link:hover { color: #0f4254; text-decoration: underline; }
 .activation-page { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at top right, rgba(81,173,199,.2), transparent 34%), #123a50; }
-.activation-card { position: relative; width: min(100%, 470px); padding: clamp(28px, 7vw, 48px); border: 1px solid #d6e8eb; border-radius: 28px; background: #fff; box-shadow: 0 28px 70px rgba(2,34,49,.25); }
+.activation-card { position: relative; width: min(100%, 440px); padding: clamp(24px, 6vw, 38px); border: 1px solid #d6e8eb; border-radius: 28px; background: #fff; box-shadow: 0 28px 70px rgba(2,34,49,.25); }
 .activation-card .brand-mark { display: flex; margin: 0 auto; }
 .activation-card > .eyebrow, .activation-card > .auth-title, .activation-card > .auth-intro { text-align: center; }
-.activation-card .eyebrow { margin-top: 25px; }
+.activation-card .eyebrow { margin-top: 18px; }
 .activation-steps { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 24px 0 3px; }
 .activation-steps span { display: grid; place-items: center; width: 25px; height: 25px; color: #78939d; border: 1px solid #c8dce1; border-radius: 50%; font-size: .72rem; font-weight: 900; }
 .activation-steps span.is-current { color: #fff; border-color: #186278; background: #186278; }
@@ -1000,11 +1000,18 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .activation-steps i { width: 40px; height: 2px; background: #dcebed; }
 .activation-resend { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 12px; color: #186278; border: 1px solid #c8dce1; border-radius: 12px; background: #f7fcfd; font-size: .78rem; font-weight: 800; cursor: pointer; }
 .activation-resend:disabled { opacity: .55; cursor: wait; }
+.otp-boxes { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; }
+.otp-digit { width: 2.8rem; height: 3.1rem; padding: 0; color: #123a50; border: 1px solid #b9d6df; border-radius: 12px; background: #fff; font-size: 1.35rem; font-weight: 800; text-align: center; outline: 0; }
+.otp-digit:focus { border-color: #186278; outline: 3px solid rgba(81,173,199,.24); }
 .form-success { padding: 12px 14px; color: #176a4b; border: 1px solid #bde4d2; border-radius: 11px; background: #f0fbf5; font-size: .82rem; line-height: 1.5; }
 @media (max-width: 600px) {
   .activation-page { min-height: 100dvh; place-items: center; padding: 16px; }
-  .activation-card { width: 100%; padding: 31px 21px 25px; border-radius: 25px; }
+  .activation-card { width: 100%; padding: 24px 20px 20px; border-radius: 23px; }
   .activation-card .brand-mark { width: 148px; height: 62px; }
+  .activation-card .eyebrow { margin-top: 14px; }
+  .activation-card .auth-intro { margin-bottom: 16px; }
+  .otp-boxes { gap: 6px; }
+  .otp-digit { width: 2.65rem; height: 2.95rem; }
 }
 .onboarding-controls { right: 0; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .onboarding-controls .onboarding-progress { justify-content: center; }
@@ -1037,6 +1044,58 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .role-select-continue:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 2px 0 rgba(1,29,40,.35), 0 8px 13px rgba(1,24,34,.22); }
 .role-select-continue:disabled { opacity: .42; cursor: not-allowed; }
 .role-select-note { position: relative; z-index: 1; color: #8fbec5; }
+.demo-access-button { margin: 14px auto 0; color: #b8d9dd; border: 1px dashed #6da9b4; border-radius: 12px; background: transparent; padding: 10px 14px; font-size: .75rem; font-weight: 800; cursor: pointer; }
+.student-welcome-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(190px, .65fr); gap: 20px; overflow: hidden; padding: 25px 27px; color: #fff; border: 1px solid rgba(119,206,218,.38); border-radius: 25px; background: linear-gradient(125deg, #083f50 0%, #126b7d 58%, #1f8492 100%); box-shadow: 0 14px 26px rgba(10,64,82,.18), inset 0 1px 0 rgba(255,255,255,.15); }
+.student-welcome-hero::after { position: absolute; right: 21%; bottom: -105px; width: 270px; height: 270px; border: 1px solid rgba(188,242,239,.22); border-radius: 50%; content: ''; }
+.student-welcome-hero__copy, .student-welcome-hero__art { position: relative; z-index: 1; }
+.student-welcome-hero__eyebrow { display: inline-flex; align-items: center; gap: 7px; color: #a6e9e7; font-size: .68rem; font-weight: 900; letter-spacing: .15em; }
+.student-welcome-hero h2 { max-width: 440px; margin: 13px 0 8px; color: #fff; font-size: clamp(1.55rem, 4vw, 2.15rem); line-height: 1.08; }
+.student-welcome-hero__copy > p { max-width: 475px; margin: 0; color: rgba(238,255,255,.8); font-size: .88rem; line-height: 1.55; }
+.student-welcome-hero__details { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 22px; }
+.student-welcome-hero__details span { display: grid; gap: 4px; }
+.student-welcome-hero__details small { color: #8ed7dc; font-size: .61rem; font-weight: 900; letter-spacing: .14em; }
+.student-welcome-hero__details strong { color: #fff; font-size: .86rem; }
+.student-welcome-hero__art { display: grid; min-height: 155px; place-items: center; align-content: center; gap: 13px; border-left: 1px solid rgba(177,235,235,.25); }
+.student-welcome-hero__art strong { color: #c6f2ef; font-size: .62rem; letter-spacing: .16em; }
+.student-welcome-hero__icon { display: grid; z-index: 2; width: 76px; height: 76px; place-items: center; color: #0d596a; border: 8px solid rgba(231,255,252,.8); border-radius: 24px; background: #d7f6ed; box-shadow: 0 9px 0 rgba(4,44,56,.16), 0 16px 25px rgba(3,37,48,.18); transform: rotate(-7deg); }
+.student-welcome-hero__orb { position: absolute; border: 1px solid rgba(191,245,239,.22); border-radius: 50%; }
+.student-welcome-hero__orb--one { top: 5px; right: 18px; width: 136px; height: 136px; }
+.student-welcome-hero__orb--two { right: 54px; bottom: 20px; width: 84px; height: 84px; background: rgba(121,220,214,.1); }
+.student-journey-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.student-journey-card { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 17px; border: 1px solid #d3e7eb; border-radius: 19px; background: linear-gradient(145deg, #fff 0%, #f1fbfb 100%); box-shadow: inset 0 1px 0 #fff, 0 5px 0 rgba(18,58,80,.05), 0 10px 18px rgba(18,58,80,.07); }
+.student-journey-card > div { min-width: 0; flex: 1; }
+.student-journey-card__icon { display: grid; flex: 0 0 auto; width: 42px; height: 42px; place-items: center; color: #146a79; border-radius: 14px; background: #dcf4f1; }
+.student-journey-card--project .student-journey-card__icon { color: #a76113; background: #fff0d8; }
+.student-journey-card .eyebrow { margin: 0 0 5px; font-size: .6rem; }
+.student-journey-card h3 { overflow: hidden; margin: 0 0 4px; color: #123a50; font-size: .96rem; text-overflow: ellipsis; white-space: nowrap; }
+.student-journey-card p:not(.eyebrow) { margin: 0; color: #688692; font-size: .75rem; line-height: 1.45; }
+.student-journey-card > svg { flex: 0 0 auto; color: #77aab3; }
+.student-progress-track { display: block; height: 6px; margin-top: 11px; overflow: hidden; border-radius: 99px; background: #d9ecee; }
+.student-progress-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e18a25, #f4b44e); }
+.student-tuition-panel { display: grid; gap: 18px; padding: 22px 24px; border: 1px solid #d3e7eb; border-radius: 22px; background: linear-gradient(145deg, #fff 0%, #f3fbfb 100%); box-shadow: inset 0 1px 0 #fff, 0 8px 18px rgba(18,58,80,.07); }
+.student-tuition-panel__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.student-tuition-panel__heading h2 { margin: 5px 0 5px; color: #123a50; font-size: 1.22rem; }
+.student-tuition-panel__heading p:not(.eyebrow) { margin: 0; color: #688692; font-size: .8rem; line-height: 1.5; }
+.student-tuition-panel__badge { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; padding: 8px 11px; color: #126878; border: 1px solid #c9e6e8; border-radius: 999px; background: #e9f8f6; font-size: .68rem; font-weight: 800; }
+.student-tuition-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.student-tuition-metrics > div { display: grid; gap: 5px; min-width: 0; padding: 12px; border: 1px solid #e0eef0; border-radius: 14px; background: rgba(255,255,255,.75); }
+.student-tuition-metrics small { color: #6d9099; font-size: .57rem; font-weight: 900; letter-spacing: .1em; }
+.student-tuition-metrics strong { overflow: hidden; color: #123a50; font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
+.student-tuition-progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.student-tuition-progress-grid > div > div { display: flex; justify-content: space-between; gap: 12px; color: #507887; font-size: .76rem; }
+.student-tuition-progress-grid strong { color: #126878; }
+.student-tuition-note { margin: 0; color: #688692; font-size: .76rem; }
+.student-guardian-panel { display: grid; gap: 15px; padding: 21px 24px; border: 1px solid #d3e7eb; border-radius: 22px; background: #fff; box-shadow: 0 7px 17px rgba(18,58,80,.05); }
+.student-guardian-panel__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #126878; }
+.student-guardian-panel__heading h2 { margin: 5px 0 0; color: #123a50; font-size: 1.12rem; }
+.student-guardian-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.student-guardian-grid article { display: grid; gap: 4px; padding: 14px; border: 1px solid #e0eef0; border-radius: 15px; background: #f7fcfc; }
+.student-guardian-grid small { color: #6d9099; font-size: .61rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.student-guardian-grid strong { color: #123a50; font-size: .88rem; }
+.student-guardian-grid span { color: #688692; font-size: .75rem; }
+@media (max-width: 680px) { .student-welcome-hero { grid-template-columns: 1fr; padding: 22px 19px; border-radius: 21px; }.student-welcome-hero__art { min-height: 105px; border-top: 1px solid rgba(177,235,235,.25); border-left: 0; }.student-welcome-hero__orb--one { right: 18%; }.student-welcome-hero__details { gap: 16px; }.student-journey-grid { grid-template-columns: 1fr; gap: 10px; }.student-journey-card { padding: 14px; } }
+@media (max-width: 680px) { .student-tuition-panel { padding: 18px; border-radius: 19px; }.student-tuition-panel__heading { display: grid; gap: 11px; }.student-tuition-panel__badge { justify-self: start; }.student-tuition-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }.student-tuition-progress-grid { grid-template-columns: 1fr; gap: 12px; } }
+@media (max-width: 680px) { .student-guardian-panel { padding: 18px; border-radius: 19px; }.student-guardian-grid { grid-template-columns: 1fr; } }
 .role-select-replay { position: relative; z-index: 1; color: #a9dce1; }
 .auth-page { padding: 28px 20px; background: #082f3d; }
 .auth-card { display: flex; flex-direction: column; border: 1px solid #d6e8eb; box-shadow: 0 22px 60px rgba(1,25,35,.3); }
