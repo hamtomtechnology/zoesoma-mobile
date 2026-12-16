@@ -28,6 +28,10 @@ import OnboardingPage from "./pages/OnboardingPage";
 import RoleSelectPage from "./pages/RoleSelectPage";
 import StartupSplash from "./pages/StartupSplash";
 import MemberRegistrationPage from "./pages/MemberRegistrationPage";
+import TeacherRegistrationPage from "./pages/TeacherRegistrationPage";
+import TeacherPortalPage from "./pages/TeacherPortalPage";
+import ExtraLessonsPage from "./pages/StudentExtraLessonsPageV2";
+import AdminTeachersPage from "./pages/AdminTeachersPage";
 import { useAuthStore } from "./store/authStore";
 import { checkForPlayUpdate } from "./services/appUpdate";
 
@@ -35,7 +39,7 @@ function ProtectedRoutes() {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route index element={<DashboardPage />} />
+        <Route index element={<ProtectedHome />} />
         <Route path="login" element={<Navigate to="/" replace />} />
         <Route path="portals" element={<PortalsPage />} />
         <Route path="network" element={<DataPage type="network" />} />
@@ -78,6 +82,11 @@ function ProtectedRoutes() {
         <Route path="profile" element={<AccountPage />} />
         <Route path="my-profile" element={<AccountPage />} />
         <Route path="settings" element={<AccountPage />} />
+        <Route path="teacher-dashboard" element={<TeacherPortalPage section="dashboard" />} />
+        <Route path="teacher-profile" element={<TeacherPortalPage section="profile" />} />
+        <Route path="teacher-requests" element={<TeacherPortalPage section="requests" />} />
+        <Route path="teacher-reviews" element={<TeacherPortalPage section="reviews" />} />
+        <Route path="extra-lessons" element={<ExtraLessonsPage />} />
         <Route
           path="notifications"
           element={<DataPage type="notifications" />}
@@ -105,6 +114,7 @@ function ProtectedRoutes() {
           element={<AdminClientCornerPage category="student" />}
         />
         <Route path="admin-news" element={<AdminNewsPage />} />
+        <Route path="admin-teachers" element={<AdminTeachersPage />} />
         <Route
           path="admin-notifications"
           element={<DataPage type="notifications" />}
@@ -151,6 +161,12 @@ function ProtectedRoutes() {
   );
 }
 
+function ProtectedHome() {
+  const { user } = useAuthStore();
+  if (user?.role === "teacher") return <Navigate to="/teacher-dashboard" replace />;
+  return <DashboardPage />;
+}
+
 function InitialOnboardingPage() {
   const navigate = useNavigate();
   return (
@@ -189,6 +205,7 @@ export default function App() {
       <Route path="/role-select" element={<RoleSelectPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/activate" element={<ActivationPage />} />
+      <Route path="/register-teacher" element={<TeacherRegistrationPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

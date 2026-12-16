@@ -669,6 +669,10 @@ export default function DataPage({ type }) {
         ? "/client-portal/notifications"
         : user?.role === "administrator" || user?.role === "managing_director"
         ? "/admin/notifications"
+        : user?.role === "teacher" || user?.role === "student"
+        ? user.role === "teacher"
+          ? "/teacher/notifications"
+          : "/student-portal/notifications"
         : "/member-portal/notifications"
       : type === "projects" && user?.role === "student"
       ? "/student-portal/projects"
@@ -720,6 +724,10 @@ export default function DataPage({ type }) {
       const prefix =
         user?.role === "administrator" || user?.role === "managing_director"
           ? "/admin/notifications"
+          : user?.role === "teacher"
+          ? "/teacher/notifications"
+          : user?.role === "student"
+          ? "/student-portal/notifications"
           : "/member-portal/notifications";
       await deleteData(`${prefix}/${encodeURIComponent(notificationId)}`);
       setData((current) =>

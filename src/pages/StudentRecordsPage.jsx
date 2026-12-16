@@ -10,7 +10,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import LoadingState from "../components/LoadingState";
-import { getData } from "../services/api";
+import { getData, patchData } from "../services/api";
 import { useAuthStore } from "../store/authStore";
 
 const DEMO_DATA = {
@@ -144,12 +144,10 @@ function ProjectCard({ project, cycle = false }) {
           <small>EXPECTED PROFIT</small>
           <strong>{money(project.expected_profit, currency)}</strong>
         </span>
-        {cycle && (
-          <span>
-            <small>EXPECTED COMPLETION</small>
-            <strong>{date(project.expected_end_at)}</strong>
-          </span>
-        )}
+        <span>
+          <small>EXPECTED END DATE</small>
+          <strong>{date(project.expected_end_at)}</strong>
+        </span>
       </div>
       <div className="student-records-project-card__progress">
         <div>
@@ -210,6 +208,8 @@ export default function StudentRecordsPage({ section = "projects" }) {
   const { user } = useAuthStore();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [editingEducation, setEditingEducation] = useState(false);
+  const [savingEducation, setSavingEducation] = useState(false);
   const copy = sectionCopy[section] || sectionCopy.projects;
   const Icon = copy.icon;
 
@@ -223,6 +223,27 @@ export default function StudentRecordsPage({ section = "projects" }) {
       setData(await getData("/student-portal/dashboard"));
     } catch (requestError) {
       setError(requestError.message);
+    }
+  };
+
+  const saveEducation = async (event) => {
+    event.preventDefault();
+    setSavingEducation(true);
+    setError("");
+    const form = new FormData(event.currentTarget);
+    const values = Object.fromEntries(form.entries());
+    try {
+      if (user?.demo) {
+        setData((current) => ({ ...current, student: { ...current.student, ...values } }));
+      } else {
+        const response = await patchData("/student-portal/profile", values);
+        setData((current) => ({ ...current, student: response?.student || response?.data?.student || current.student }));
+      }
+      setEditingEducation(false);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSavingEducation(false);
     }
   };
 
@@ -299,6 +320,10 @@ export default function StudentRecordsPage({ section = "projects" }) {
         <>
           <section className="student-records-detail-grid">
             {[["Institution", profile.institution], ["Academic year", profile.academic_year], ["Current level", profile.student_level], ["Account status", profile.status || "active"]].map(([label, value]) => <article key={label}><small>{label}</small><strong>{value || "Not recorded"}</strong></article>)}
+          </section>
+          <section className="student-records-panel student-education-edit-panel">
+            <div className="student-records-panel__heading"><div><span className="eyebrow">EDUCATION DETAILS</span><h2>Institution and tuition</h2><p>Keep these details current so management can allocate education support correctly.</p></div><button className="secondary-button" type="button" onClick={() => setEditingEducation((current) => !current)}>{editingEducation ? "Cancel" : "Edit details"}</button></div>
+            {editingEducation && <form className="student-education-form" onSubmit={saveEducation}><label>Institution name<input name="institution" defaultValue={profile.institution || ""} required /></label><div className="teacher-form-grid"><label>Annual tuition fee<input name="annual_tuition_fee" type="number" min="0" step="0.01" defaultValue={profile.annual_tuition_fee || ""} required /></label><label>Currency<select name="tuition_currency" defaultValue={profile.tuition_currency || "USD"}><option>USD</option><option>ZWL</option><option>ZAR</option><option>TZS</option><option>BWP</option><option>Other</option></select></label></div><div className="teacher-form-grid"><label>Academic year<input name="academic_year" defaultValue={profile.academic_year || ""} /></label><label>Payment schedule<select name="tuition_payment_schedule" defaultValue={profile.tuition_payment_schedule || "Termly"}><option>Termly</option><option>Monthly</option><option>Annually</option><option>Other</option></select></label></div><button className="primary-button" type="submit" disabled={savingEducation}>{savingEducation ? "Saving..." : "Save education details"}</button></form>}
           </section>
           <section className="student-records-panel student-records-guardian-panel"><div className="student-records-panel__heading"><div><span className="eyebrow">AUTHORISED CONTACTS</span><h2>Guardian records</h2></div><GraduationCap size={22} /></div><div className="student-records-guardian-grid">{[["Primary sponsor", guardians.primary], ["Alternate guardian", guardians.alternate]].map(([label, guardian]) => <article key={label}><small>{label}</small><strong>{guardian?.name || "Not recorded"}</strong><span>{guardian?.relationship || "Relationship not recorded"}{guardian?.phone ? ` · ${guardian.phone}` : ""}</span></article>)}</div></section>
         </>

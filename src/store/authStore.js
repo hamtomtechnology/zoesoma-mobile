@@ -7,6 +7,7 @@ const portalRoleGroups = {
   member: ["network_user"],
   client: ["client"],
   student: ["student"],
+  teacher: ["teacher"],
   cms: ["news_admin"],
   shop: ["shop_operator", "franchise_manager"],
 };
@@ -16,6 +17,7 @@ const portalNames = {
   member: "Member",
   client: "Client",
   student: "Student",
+  teacher: "Teacher",
   cms: "News CMS",
   shop: "Shop",
 };
@@ -25,6 +27,7 @@ const portalDeviceNames = {
   member: "zoe-soma-member-portal",
   client: "zoe-soma-client-portal",
   student: "zoe-soma-student-mobile",
+  teacher: "zoe-soma-teacher-mobile",
   cms: "zoe-soma-news-cms",
   shop: "zoe-soma-shop-portal",
 };
@@ -45,6 +48,20 @@ export const useAuthStore = create((set) => ({
         client_code: "ZSC-STUDENT-DEMO",
         student_level: "Form 2",
         institution: "Zoe Soma Learning Centre",
+        demo: true,
+      },
+      ready: true,
+      loading: false,
+      error: "",
+    }),
+  enterTeacherDemo: () =>
+    set({
+      user: {
+        id: "teacher-demo",
+        name: "Tariro Moyo",
+        email: "teacher.preview@zoesoma.local",
+        role: "teacher",
+        status: "active",
         demo: true,
       },
       ready: true,
@@ -107,6 +124,22 @@ export const useAuthStore = create((set) => ({
       set({ user, ready: true, loading: false });
     } catch (error) {
       set({ loading: false, error: error.message || "Unable to sign in." });
+      throw error;
+    }
+  },
+  registerTeacher: async (payload) => {
+    set({ loading: true, error: "" });
+    try {
+      const response = await api.post("/teacher/register", payload, {
+        headers: payload instanceof FormData ? { "Content-Type": undefined } : undefined,
+      });
+      const { token, user } = response.data?.data || {};
+      if (!token || !user) throw new Error("The server returned an incomplete teacher registration response.");
+      await saveSession(token, user);
+      set({ user, ready: true, loading: false });
+      return user;
+    } catch (error) {
+      set({ loading: false, error: error.message || "Unable to create the teacher account." });
       throw error;
     }
   },

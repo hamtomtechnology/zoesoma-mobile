@@ -17,6 +17,7 @@ import {
   Newspaper,
   PanelLeftClose,
   Settings2,
+  Star,
   ShoppingBag,
   Store,
   TrendingUp,
@@ -53,12 +54,22 @@ const roleLinks = {
   ],
   student: [
     ["home", "Dashboard", Home],
+    ["extra-lessons", "Extra Lessons", GraduationCap],
     ["student-projects", "My Projects", Layers3],
     ["student-cycles", "Production Cycles", CalendarClock],
     ["student-finance", "Profit & Tuition", WalletCards],
     ["student-tuition", "Tuition & Payments", ClipboardCheck],
     ["student-academic", "Academic Records", BookOpenCheck],
+    ["notifications", "Notifications", Bell],
     ["account", "My Profile", UserRound],
+  ],
+  teacher: [
+    ["teacher-dashboard", "Dashboard", Home],
+    ["teacher-profile", "My Profile", UserRound],
+    ["teacher-requests", "Student Requests", ClipboardCheck],
+    ["teacher-reviews", "Ratings & Reviews", Star],
+    ["notifications", "Notifications", Bell],
+    ["account", "Settings", Settings2],
   ],
   shop_operator: [
     ["home", "Home", Home],
@@ -91,6 +102,7 @@ const roleLinks = {
     ["admin-activity", "Activity Log", FileClock],
     ["admin-projects", "Client Corner", FileText],
     ["admin-student-projects", "Student Corner", GraduationCap],
+    ["admin-teachers", "Teacher Management", GraduationCap],
     ["admin-shop-assignments", "Shop Assignments", Store],
     ["admin-news", "News", Newspaper],
     ["admin-notifications", "Notifications", Bell],
@@ -115,6 +127,7 @@ const roleLinks = {
     ["admin-activity", "Activity Log", FileClock],
     ["admin-projects", "Client Corner", FileText],
     ["admin-student-projects", "Student Corner", GraduationCap],
+    ["admin-teachers", "Teacher Management", GraduationCap],
     ["admin-shop-assignments", "Shop Assignments", Store],
     ["admin-news", "News", Newspaper],
     ["admin-notifications", "Notifications", Bell],
@@ -142,6 +155,7 @@ const roleLinks = {
     ["admin-activity", "Activity Log", FileClock],
     ["admin-projects", "Client Corner", FileText],
     ["admin-student-projects", "Student Corner", GraduationCap],
+    ["admin-teachers", "Teacher Management", GraduationCap],
     ["admin-shop-assignments", "Shop Assignments", Store],
     ["admin-news", "News", Newspaper],
     ["admin-notifications", "Notifications", Bell],
@@ -199,6 +213,8 @@ export default function AppShell() {
     ? ["home", "admin-members", "admin-clients", "admin-cards"]
     : user?.role === "network_user"
     ? ["home", "network", "earnings"]
+    : user?.role === "teacher"
+    ? ["teacher-dashboard", "teacher-requests", "teacher-reviews"]
     : links.slice(0, 3).map(([key]) => key);
   const bottomLinks = bottomKeys
     .map((key) => links.find((link) => link[0] === key))
