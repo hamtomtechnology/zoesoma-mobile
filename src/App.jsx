@@ -5,6 +5,7 @@ import AppShell from "./components/AppShell";
 import AccountPage from "./pages/AccountPage";
 import DashboardPage from "./pages/DashboardPage";
 import DataPage from "./pages/DataPage";
+import StudentRecordsPage from "./pages/StudentRecordsPage";
 import LoginPage from "./pages/LoginPage";
 import ActivationPage from "./pages/ActivationPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -52,6 +53,26 @@ function ProtectedRoutes() {
           element={<MemberRegistrationPage type="member" />}
         />
         <Route path="projects" element={<DataPage type="projects" />} />
+        <Route
+          path="student-projects"
+          element={<StudentRecordsPage section="projects" />}
+        />
+        <Route
+          path="student-cycles"
+          element={<StudentRecordsPage section="cycles" />}
+        />
+        <Route
+          path="student-finance"
+          element={<StudentRecordsPage section="finance" />}
+        />
+        <Route
+          path="student-tuition"
+          element={<StudentRecordsPage section="tuition" />}
+        />
+        <Route
+          path="student-academic"
+          element={<StudentRecordsPage section="academic" />}
+        />
         <Route path="shop" element={<DataPage type="shop" />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="profile" element={<AccountPage />} />

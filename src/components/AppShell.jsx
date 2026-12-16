@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useState } from "react";
 import {
   Bell,
+  BookOpenCheck,
+  CalendarClock,
   ClipboardCheck,
   CreditCard,
   FileBarChart,
@@ -51,7 +53,11 @@ const roleLinks = {
   ],
   student: [
     ["home", "Dashboard", Home],
-    ["projects", "My Projects", Layers3],
+    ["student-projects", "My Projects", Layers3],
+    ["student-cycles", "Production Cycles", CalendarClock],
+    ["student-finance", "Profit & Tuition", WalletCards],
+    ["student-tuition", "Tuition & Payments", ClipboardCheck],
+    ["student-academic", "Academic Records", BookOpenCheck],
     ["account", "My Profile", UserRound],
   ],
   shop_operator: [
@@ -343,6 +349,8 @@ export default function AppShell() {
                 ? "Clients"
                 : key === "admin-cards"
                 ? "Cards"
+                : key === "student-cycles"
+                ? "Cycles"
                 : label}
             </span>
           </NavLink>

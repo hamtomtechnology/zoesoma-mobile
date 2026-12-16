@@ -1,44 +1,61 @@
-import { create } from 'zustand';
-import { api } from '../services/api';
-import { clearSession, getSession, saveSession } from '../services/storage';
+import { create } from "zustand";
+import { api } from "../services/api";
+import { clearSession, getSession, saveSession } from "../services/storage";
 
 const portalRoleGroups = {
-  admin: ['administrator', 'managing_director', 'project_manager'],
-  member: ['network_user'],
-  client: ['client'],
-  student: ['student'],
-  cms: ['news_admin'],
-  shop: ['shop_operator', 'franchise_manager']
+  admin: ["administrator", "managing_director", "project_manager"],
+  member: ["network_user"],
+  client: ["client"],
+  student: ["student"],
+  cms: ["news_admin"],
+  shop: ["shop_operator", "franchise_manager"],
 };
 
 const portalNames = {
-  admin: 'Administration',
-  member: 'Member',
-  client: 'Client',
-  student: 'Student',
-  cms: 'News CMS',
-  shop: 'Shop'
+  admin: "Administration",
+  member: "Member",
+  client: "Client",
+  student: "Student",
+  cms: "News CMS",
+  shop: "Shop",
 };
 
 const portalDeviceNames = {
-  admin: 'zoe-soma-admin-portal',
-  member: 'zoe-soma-member-portal',
-  client: 'zoe-soma-client-portal',
-  student: 'zoe-soma-student-mobile',
-  cms: 'zoe-soma-news-cms',
-  shop: 'zoe-soma-shop-portal'
+  admin: "zoe-soma-admin-portal",
+  member: "zoe-soma-member-portal",
+  client: "zoe-soma-client-portal",
+  student: "zoe-soma-student-mobile",
+  cms: "zoe-soma-news-cms",
+  shop: "zoe-soma-shop-portal",
 };
 
 export const useAuthStore = create((set) => ({
   user: null,
   ready: false,
   loading: false,
-  error: '',
+  error: "",
+  enterStudentDemo: () =>
+    set({
+      user: {
+        id: "student-demo",
+        name: "Amara Moyo",
+        email: "student.preview@zoesoma.local",
+        role: "student",
+        status: "active",
+        client_code: "ZSC-STUDENT-DEMO",
+        student_level: "Form 2",
+        institution: "Zoe Soma Learning Centre",
+        demo: true,
+      },
+      ready: true,
+      loading: false,
+      error: "",
+    }),
   hydrate: async () => {
     const session = await getSession();
     if (!session.token) return set({ ready: true });
     try {
-      const response = await api.get('/user');
+      const response = await api.get("/user");
       const user = response.data?.data;
       await saveSession(session.token, user);
       set({ user, ready: true });
@@ -56,47 +73,72 @@ export const useAuthStore = create((set) => ({
     }
   },
   login: async (email, password, portalRole = null) => {
-    set({ loading: true, error: '' });
+    set({ loading: true, error: "" });
     try {
       // Keep this request identical to the existing web portals. Portal
       // selection is validated after the shared API login succeeds.
-      const response = await api.post('/login', { email, password, portal_role: portalRole, device_name: portalDeviceNames[portalRole] || 'zoe-soma-mobile' });
+      const response = await api.post("/login", {
+        email,
+        password,
+        portal_role: portalRole,
+        device_name: portalDeviceNames[portalRole] || "zoe-soma-mobile",
+      });
       const { token, user } = response.data?.data || {};
-      if (!token || !user) throw new Error('The server returned an incomplete sign-in response.');
+      if (!token || !user)
+        throw new Error("The server returned an incomplete sign-in response.");
       const allowedRoles = portalRole ? portalRoleGroups[portalRole] : null;
       if (allowedRoles && !allowedRoles.includes(user.role)) {
-        try { await api.post('/logout', {}, { headers: { Authorization: `Bearer ${token}` } }); } catch { /* best-effort server logout */ }
-        throw new Error(`This account is not authorized to access the ${portalNames[portalRole] || 'selected'} portal.`);
+        try {
+          await api.post(
+            "/logout",
+            {},
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+        } catch {
+          /* best-effort server logout */
+        }
+        throw new Error(
+          `This account is not authorized to access the ${
+            portalNames[portalRole] || "selected"
+          } portal.`
+        );
       }
       await saveSession(token, user);
       set({ user, ready: true, loading: false });
     } catch (error) {
-      set({ loading: false, error: error.message || 'Unable to sign in.' });
+      set({ loading: false, error: error.message || "Unable to sign in." });
       throw error;
     }
   },
   activate: async (email, setupToken, password) => {
-    set({ loading: true, error: '' });
+    set({ loading: true, error: "" });
     try {
-      const response = await api.post('/activation/password', {
+      const response = await api.post("/activation/password", {
         email,
         setup_token: setupToken,
         password,
         password_confirmation: password,
-        device_name: 'Zoesoma Mobile'
+        device_name: "Zoesoma Mobile",
       });
       const { token, user } = response.data.data;
       await saveSession(token, user);
       set({ user, ready: true, loading: false });
       return user;
     } catch (error) {
-      set({ loading: false, error: error.message || 'Unable to activate this account.' });
+      set({
+        loading: false,
+        error: error.message || "Unable to activate this account.",
+      });
       throw error;
     }
   },
   logout: async () => {
-    try { await api.post('/logout'); } catch { /* local logout still completes */ }
+    try {
+      await api.post("/logout");
+    } catch {
+      /* local logout still completes */
+    }
     await clearSession();
     set({ user: null });
-  }
+  },
 }));

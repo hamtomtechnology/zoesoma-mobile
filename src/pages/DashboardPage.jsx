@@ -48,6 +48,40 @@ const progressPercent = (progress) =>
       )
     : null;
 
+const DEMO_STUDENT_DATA = {
+  student: {
+    student_id: "ZSC-STUDENT-DEMO",
+    full_name: "Amara Moyo",
+    student_level: "Form 2",
+    institution: "Zoe Soma Learning Centre",
+    academic_year: "2026",
+    status: "active",
+  },
+  projects: [
+    {
+      package_name: "Piggery learning project",
+      capacity_summary: "2 production units",
+      progress_percentage: 42,
+      current_stage: "Growing cycle",
+      expected_profit: "2800.00",
+    },
+  ],
+  summary: {
+    tuition: {
+      academic_year: "2026",
+      annual_fee: 1000,
+      allocated: 600,
+      paid: 400,
+      awaiting_payment: 200,
+      additional_required: 400,
+      funding_progress: 60,
+      payment_progress: 40,
+      currency: "USD",
+      schedule: "Termly",
+    },
+  },
+};
+
 function Stat({ icon: Icon, label, value, tone = "" }) {
   return (
     <div className={`stat-card ${tone}`}>
@@ -71,6 +105,10 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const load = async () => {
     setError("");
+    if (user.demo && user.role === "student") {
+      setData(DEMO_STUDENT_DATA);
+      return;
+    }
     try {
       const endpoint =
         user.role === "network_user"
@@ -115,6 +153,8 @@ export default function DashboardPage() {
     : 0;
   if (!data && !error) return <LoadingState />;
   const studentProfile = data?.student || {};
+  const studentId =
+    studentProfile.student_id || studentProfile.client_code || "";
   const studentProject = data?.projects?.[0];
   const studentProjectProgress = Math.min(
     100,
@@ -140,9 +180,42 @@ export default function DashboardPage() {
           <RefreshCw size={18} />
         </button>
       </header>
+      {user.demo && (
+        <div className="notice notice--info">
+          Student preview mode — sample data only. No production records are
+          changed.
+        </div>
+      )}
       {error && <div className="notice notice--error">{error}</div>}
       {isStudent && (
         <>
+          <section className="student-clean-hero">
+            <div>
+              <span className="student-clean-hero__eyebrow"><GraduationCap size={15} /> STUDENT CORNER</span>
+              <h2>{studentProfile.full_name || user.name || "Student account"}</h2>
+              <p>{studentProfile.institution || "Your learning and agribusiness workspace"}</p>
+            </div>
+            <div className="student-clean-hero__id"><small>STUDENT ID</small><strong>{studentId || "Pending ID"}</strong><span>{studentProfile.student_level || "Level not set"}</span></div>
+          </section>
+          <section className="student-clean-stats">
+            <article><Sprout size={18} /><small>ACTIVE PROJECTS</small><strong>{data?.summary?.active_project_count ?? (studentProject ? 1 : 0)}</strong></article>
+            <article><WalletCards size={18} /><small>PROJECTED PROFIT</small><strong>{money(data?.summary?.projected_profit)}</strong></article>
+            <article><GraduationCap size={18} /><small>TUITION PAID</small><strong>{money(studentTuition.paid)}</strong></article>
+          </section>
+          <section className="student-clean-grid">
+            <article className="student-clean-card student-clean-card--project">
+              <div className="student-clean-card__heading"><span><Sprout size={17} /></span><div><small>PROJECT PROGRESS</small><h3>{studentProject?.package_name || "No active project"}</h3></div></div>
+              <p>{studentProject ? `${studentProject.capacity_summary || "Production project"} · ${studentProjectProgress}% complete.` : "Approved agricultural projects will appear here."}</p>
+              <span className="student-progress-track"><i style={{ width: `${studentProjectProgress}%` }} /></span>
+              <div className="student-clean-card__meta"><span>Expected profit<strong>{money(studentProject?.expected_profit)}</strong></span><span>Completion<strong>{studentProject?.expected_end_at ? new Date(studentProject.expected_end_at).toLocaleDateString() : "Not set"}</strong></span></div>
+            </article>
+            <article className="student-clean-card student-clean-card--tuition">
+              <div className="student-clean-card__heading"><span><GraduationCap size={17} /></span><div><small>{studentProfile.academic_year || "CURRENT YEAR"}</small><h3>Tuition overview</h3></div></div>
+              <div className="student-clean-card__tuition-row"><span>Allocated<strong>{money(studentTuition.allocated)}</strong></span><span>Paid<strong>{money(studentTuition.paid)}</strong></span><span>Awaiting<strong>{money(studentTuition.awaiting_payment)}</strong></span></div>
+              <div className="student-clean-card__progress-label"><span>Funding progress</span><strong>{studentTuition.funding_progress || 0}%</strong></div><span className="student-progress-track"><i style={{ width: `${Math.min(100, Number(studentTuition.funding_progress || 0))}%` }} /></span>
+            </article>
+          </section>
+          <div className="student-clean-actions"><Link to="/student-projects" className="quick-card"><Sprout size={18} /><span>View projects</span><ArrowUpRight size={16} /></Link><Link to="/student-finance" className="quick-card"><WalletCards size={18} /><span>View profit & tuition</span><ArrowUpRight size={16} /></Link></div>
           <section className="student-welcome-hero">
             <div className="student-welcome-hero__copy">
               <span className="student-welcome-hero__eyebrow">
@@ -156,7 +229,7 @@ export default function DashboardPage() {
               <div className="student-welcome-hero__details">
                 <span>
                   <small>STUDENT ID</small>
-                  <strong>{studentProfile.student_id || "Pending ID"}</strong>
+                  <strong>{studentId || "Pending ID"}</strong>
                 </span>
                 <span>
                   <small>LEVEL</small>
@@ -446,7 +519,7 @@ export default function DashboardPage() {
             <Stat
               icon={ClipboardCheck}
               label="Student ID"
-              value={data?.student?.student_id || "—"}
+              value={studentId || "—"}
             />
             <Stat
               icon={CreditCard}
@@ -510,7 +583,10 @@ export default function DashboardPage() {
         {(user.role === "client" ||
           user.role === "student" ||
           user.role === "project_manager") && (
-          <Link to="/projects" className="quick-card">
+          <Link
+            to={user.role === "student" ? "/student-projects" : "/projects"}
+            className="quick-card"
+          >
             <Layers3 size={21} />
             <span>
               {user.role === "student" ? "Student projects" : "Open projects"}
