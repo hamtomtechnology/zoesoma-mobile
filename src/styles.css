@@ -494,6 +494,10 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .credential-panel .primary-button { flex: 0 0 auto; min-height: 44px; }
 .review-panel h2 { margin-bottom: 5px; }
 .review-panel p:not(.eyebrow) { margin-bottom: 0; color: #5e8190; font-size: .82rem; line-height: 1.5; }
+.subscription-approval-form { display: grid; gap: 8px; padding: 14px; border: 1px solid #cde5ea; border-radius: 14px; background: rgba(255,255,255,.72); }
+.subscription-approval-form > strong { color: #164c61; }
+.subscription-approval-form > small { color: #5e8190; line-height: 1.45; }
+.subscription-approval-form select { width: 100%; min-height: 44px; padding: 10px 12px; color: #123a50; border: 1px solid #c8dce1; border-radius: 10px; outline: 0; background: #fff; }
 .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; width: fit-content; padding: 0 15px; color: #186278; border: 1px solid #c8dce1; border-radius: 11px; background: #fff; font-weight: 800; cursor: pointer; }
 .secondary-button:active { transform: translateY(1px); }
 .secondary-button:disabled { opacity: .6; cursor: wait; }
