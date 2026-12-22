@@ -50,6 +50,7 @@ const roleLinks = {
   client: [
     ["home", "Home", Home],
     ["projects", "Projects", Layers3],
+    ["subscription", "Subscription & Receipts", CreditCard],
     ["account", "Account", UserRound],
   ],
   student: [
@@ -99,6 +100,7 @@ const roleLinks = {
     ["admin-promotions", "Promotions", WalletCards],
     ["admin-reports", "Reports", FileBarChart],
     ["admin-earnings", "Earnings & Payments", WalletCards],
+    ["admin-subscriptions", "Client Subscriptions", CreditCard],
     ["admin-activity", "Activity Log", FileClock],
     ["admin-projects", "Client Corner", FileText],
     ["admin-student-projects", "Student Corner", GraduationCap],
@@ -124,6 +126,7 @@ const roleLinks = {
     ["admin-promotions", "Promotions", WalletCards],
     ["admin-reports", "Reports", FileBarChart],
     ["admin-earnings", "Earnings & Payments", WalletCards],
+    ["admin-subscriptions", "Client Subscriptions", CreditCard],
     ["admin-activity", "Activity Log", FileClock],
     ["admin-projects", "Client Corner", FileText],
     ["admin-student-projects", "Student Corner", GraduationCap],
@@ -152,6 +155,7 @@ const roleLinks = {
     ["admin-promotions", "Promotions", WalletCards],
     ["admin-reports", "Reports", FileBarChart],
     ["admin-earnings", "Earnings & Payments", WalletCards],
+    ["admin-subscriptions", "Client Subscriptions", CreditCard],
     ["admin-activity", "Activity Log", FileClock],
     ["admin-projects", "Client Corner", FileText],
     ["admin-student-projects", "Student Corner", GraduationCap],

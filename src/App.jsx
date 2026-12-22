@@ -32,6 +32,8 @@ import TeacherRegistrationPage from "./pages/TeacherRegistrationPage";
 import TeacherPortalPage from "./pages/TeacherPortalPage";
 import ExtraLessonsPage from "./pages/StudentExtraLessonsPageV2";
 import AdminTeachersPage from "./pages/AdminTeachersPage";
+import AdminSubscriptionPage from "./pages/AdminSubscriptionPage";
+import ClientSubscriptionPage from "./pages/ClientSubscriptionPage";
 import { useAuthStore } from "./store/authStore";
 import { checkForPlayUpdate } from "./services/appUpdate";
 
@@ -57,6 +59,7 @@ function ProtectedRoutes() {
           element={<MemberRegistrationPage type="member" />}
         />
         <Route path="projects" element={<DataPage type="projects" />} />
+        <Route path="subscription" element={<ClientSubscriptionPage />} />
         <Route
           path="student-projects"
           element={<StudentRecordsPage section="projects" />}
@@ -103,6 +106,7 @@ function ProtectedRoutes() {
           element={<AdminNetworkStructurePage />}
         />
         <Route path="admin-earnings" element={<AdminEarningsPage />} />
+        <Route path="admin-subscriptions" element={<AdminSubscriptionPage />} />
         <Route
           path="admin-assisted-registrations"
           element={<AdminAssistedRegistrationPage />}
