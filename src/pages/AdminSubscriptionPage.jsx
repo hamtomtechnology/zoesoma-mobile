@@ -1,70 +1,26 @@
-import { useEffect, useState } from "react";
-import { CreditCard, Plus, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { CreditCard, Download, Eye, Plus, RefreshCw, Search, X } from "lucide-react";
 import LoadingState from "../components/LoadingState";
-import { getData, postData } from "../services/api";
+import ReceiptPreviewModal from "../components/ReceiptPreviewModal";
+import { api, getData, postData } from "../services/api";
 
 const money = (value, currency = "USD") => `${currency} ${Number(value || 0).toFixed(2)}`;
+const date = (value) => value ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(value)) : "Not recorded";
 const rowsOf = (value) => Array.isArray(value) ? value : Array.isArray(value?.data) ? value.data : [];
 
 export default function AdminSubscriptionPage() {
-  const [data, setData] = useState(null);
-  const [plans, setPlans] = useState([]);
-  const [error, setError] = useState("");
-  const [receipt, setReceipt] = useState("");
-  const [form, setForm] = useState({ client_id: "", duration_months: "3", payment_method: "", notes: "" });
-
-  const load = async () => {
-    setError("");
-    try {
-      const [subscriptions, availablePlans] = await Promise.all([
-        getData("/admin/client-subscriptions?per_page=50"),
-        getData("/admin/client-subscriptions/plans"),
-      ]);
-      setData(subscriptions);
-      setPlans(availablePlans);
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  };
-
+  const [data, setData] = useState(null); const [plans, setPlans] = useState([]); const [error, setError] = useState(""); const [message, setMessage] = useState("");
+  const [query, setQuery] = useState(""); const [statusFilter, setStatusFilter] = useState(""); const [selected, setSelected] = useState(null); const [preview, setPreview] = useState(null); const [paymentClient, setPaymentClient] = useState("");
+  const [form, setForm] = useState({ client_id: "", duration_months: "3", payment_method: "Cash", notes: "" }); const [saving, setSaving] = useState(false);
+  const load = async () => { setError(""); try { const [subscriptions, availablePlans] = await Promise.all([getData("/admin/client-subscriptions?per_page=50"), getData("/admin/client-subscriptions/plans")]); setData(subscriptions); setPlans(rowsOf(availablePlans)); } catch (requestError) { setError(requestError.message); } };
   useEffect(() => { load(); }, []);
-
-  const selectedPlan = plans.find((plan) => String(plan.duration_months) === String(form.duration_months));
-  const submit = async (event) => {
-    event.preventDefault();
-    setError("");
-    setReceipt("");
-    try {
-      const result = await postData("/admin/client-subscriptions/payments", form);
-      setForm({ client_id: "", duration_months: "3", payment_method: "", notes: "" });
-      setReceipt(`Payment saved. Reference ${result.payment_reference}; receipt ${result.receipt_number} issued.`);
-      await load();
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  };
-
+  const rows = rowsOf(data);
+  const filtered = useMemo(() => rows.filter((row) => { const client = row.client || {}; const subscription = row.subscription || {}; const haystack = `${client.full_name || ""} ${client.client_code || ""} ${client.email || ""}`.toLowerCase(); const active = subscription.status === "active"; return (!query || haystack.includes(query.toLowerCase())) && (!statusFilter || (statusFilter === "active" ? active : !active)); }), [rows, query, statusFilter]);
+  const openPayment = (clientId = "") => { setForm({ client_id: String(clientId || ""), duration_months: "3", payment_method: "Cash", notes: "" }); setPaymentClient(String(clientId || "")); };
+  const submit = async (event) => { event.preventDefault(); setSaving(true); setError(""); try { const result = await postData("/admin/client-subscriptions/payments", form); setMessage(`Payment saved. Receipt ${result.receipt_number || "issued"}.`); setPaymentClient(""); await load(); const refreshed = rowsOf(data).find((row) => String(row.client?.id) === String(form.client_id)); if (refreshed) setSelected(refreshed); } catch (requestError) { setError(requestError.message); } finally { setSaving(false); } };
+  const loadPdf = useCallback(async (id) => (await api.get(`/admin/client-subscriptions/receipts/${id}/pdf`, { responseType: "arraybuffer" })).data, []);
+  const download = async (payment) => { try { const response = await api.get(`/admin/client-subscriptions/receipts/${payment.receipt_id}/pdf`, { responseType: "blob" }); const url = URL.createObjectURL(response.data); const link = document.createElement("a"); link.href = url; link.download = `${payment.receipt_number || "subscription-receipt"}.pdf`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); } catch (requestError) { setError(requestError.message); } };
   if (!data && !error) return <LoadingState label="Loading client subscriptions" />;
-
-  return <div className="page-stack">
-    <header className="page-heading">
-      <div><p className="eyebrow">CLIENT FINANCIAL CONTROL</p><h1>CLIENT SUBSCRIPTIONS</h1><p>Confirm manual client subscriptions and issue official receipts. References are generated automatically.</p></div>
-      <button className="icon-button icon-button--outlined" onClick={load}><RefreshCw size={18} /></button>
-    </header>
-    {error && <div className="notice notice--error">{error}</div>}
-    {receipt && <div className="notice notice--info">{receipt}</div>}
-    <section className="summary-grid">{plans.map((plan) => <article className="summary-card" key={plan.id}><CreditCard size={19} /><span>{plan.duration_months}-month plan</span><strong>{money(plan.total_amount, plan.currency)}</strong><small>{money(plan.monthly_amount, plan.currency)} per month</small></article>)}</section>
-    <section className="content-card">
-      <div className="section-heading"><div><h2>Record confirmed payment</h2><p>The amount, payment reference and receipt number are generated by the server.</p></div><Plus size={20} /></div>
-      <form className="form-grid" onSubmit={submit}>
-        <label>Client ID<input type="number" min="1" required value={form.client_id} onChange={(event) => setForm({ ...form, client_id: event.target.value })} /></label>
-        <label>Duration<select value={form.duration_months} onChange={(event) => setForm({ ...form, duration_months: event.target.value })}>{plans.map((plan) => <option key={plan.id} value={plan.duration_months}>{plan.duration_months} months — {money(plan.total_amount, plan.currency)}</option>)}</select></label>
-        <label>Payment method<input required value={form.payment_method} onChange={(event) => setForm({ ...form, payment_method: event.target.value })} placeholder="Cash, bank transfer..." /></label>
-        <label className="full-width">Notes<textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></label>
-        <div className="full-width"><strong>Server total: {selectedPlan ? money(selectedPlan.total_amount, selectedPlan.currency) : "—"}</strong><button className="primary-button" type="submit">Save payment &amp; issue receipt</button></div>
-      </form>
-    </section>
-    <section className="content-card"><div className="section-heading"><div><h2>Subscription records</h2><p>Existing client periods remain unchanged when pricing is updated.</p></div></div>{rowsOf(data).map((row) => <div className="data-row" key={row.client.id}><div><strong>{row.client.full_name}</strong><small>{row.client.client_code || "Pending approval"} · {row.subscription.status}</small></div><strong>{row.subscription.total_amount ? money(row.subscription.total_amount) : "No plan"}</strong></div>)}</section>
-  </div>;
+  const selectedSubscription = selected?.subscription || {}; const selectedPayments = selectedSubscription.payments || [];
+  return <div className="page-stack admin-subscriptions-mobile"><header className="page-heading"><div><p className="eyebrow">CLIENT FINANCIAL CONTROL</p><h1>Client subscriptions</h1><p>Record confirmed subscriptions and issue official receipts from the same central system.</p></div><button className="secondary-button" onClick={load}><RefreshCw size={17} /> Refresh</button></header>{error && <div className="notice notice--error">{error}</div>}{message && <div className="notice notice--info">{message}</div>}<section className="summary-grid subscription-plan-grid">{plans.map((plan) => <article className="summary-card" key={plan.id}><CreditCard size={19} /><span>{plan.duration_months}-month plan</span><strong>{money(plan.total_amount, plan.currency)}</strong><small>{money(plan.monthly_amount, plan.currency)} per month</small></article>)}</section><section className="content-card"><div className="section-heading"><div><h2>Client subscription records</h2><p>Select a client to view status and all receipts.</p></div><button className="primary-button" onClick={() => openPayment()}><Plus size={16} /> Record payment</button></div><div className="mobile-subscription-filter"><div><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search client, ID or email" /></div><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="">All clients</option><option value="active">Active</option><option value="restricted">Restricted</option></select></div><div className="mobile-subscription-list">{filtered.length ? filtered.map((row) => { const client = row.client || {}; const subscription = row.subscription || {}; const active = subscription.status === "active"; return <button className="mobile-subscription-client" key={client.id} onClick={() => setSelected(row)}><span className="mobile-subscription-avatar">{(client.full_name || "CL").split(" ").map((part) => part[0]).join("").slice(0, 2)}</span><span><strong>{client.full_name}</strong><small>{client.client_code || "Pending approval"} · {client.email || ""}</small></span><span className={`mobile-subscription-status ${active ? "is-active" : "is-restricted"}`}>{active ? "Active" : "Restricted"}<small>{(subscription.payments || []).length} receipt{(subscription.payments || []).length === 1 ? "" : "s"}</small></span></button>; }) : <p className="empty-copy">No clients match this filter.</p>}</div></section>{selected && <div className="mobile-subscription-overlay" role="dialog" aria-modal="true"><section className="mobile-subscription-modal"><header><div><span className="eyebrow">SUBSCRIPTION RECEIPT HISTORY</span><h2>{selected.client?.full_name}</h2><p>{selected.client?.client_code || "Pending approval"} · {selected.client?.email || ""}</p></div><button className="icon-button icon-button--outlined" onClick={() => setSelected(null)}><X size={18} /></button></header><div className="mobile-subscription-modal-body"><div className="mobile-subscription-account-status"><span className={`mobile-subscription-status ${selectedSubscription.status === "active" ? "is-active" : "is-restricted"}`}>{selectedSubscription.status === "active" ? "Active" : "Restricted"}</span><strong>{selectedSubscription.status === "active" ? "Account active" : "Account restricted until payment is active"}</strong></div><h3>All receipts</h3>{selectedPayments.length ? selectedPayments.map((payment) => <article className="mobile-subscription-receipt" key={payment.id}><div><strong>{payment.receipt_number || "Receipt"}</strong><small>Reference: {payment.payment_reference || "No reference"}</small><small>Payment: {money(payment.amount, payment.currency)} · {payment.payment_method || "—"} · {date(payment.confirmed_at)}</small><small>Subscription ends: {date(payment.period_ends_at)}</small></div>{payment.receipt_id && <div className="mobile-receipt-actions"><button className="secondary-button" onClick={() => setPreview(payment)}><Eye size={15} /> View receipt</button><button className="primary-button" onClick={() => download(payment)}><Download size={15} /> Download</button></div>}</article>) : <p className="empty-copy">No receipts have been issued for this client.</p>}</div><footer><button className="primary-button" onClick={() => openPayment(selected.client?.id)}><Plus size={16} /> Register another payment</button><button className="secondary-button" onClick={() => setSelected(null)}>Close</button></footer></section></div>}{paymentClient && <div className="mobile-subscription-overlay" role="dialog" aria-modal="true"><section className="mobile-subscription-modal payment-modal"><header><div><span className="eyebrow">CLIENT SUBSCRIPTION</span><h2>Record payment</h2><p>The server generates the amount, reference and receipt number.</p></div><button className="icon-button icon-button--outlined" onClick={() => setPaymentClient("")}><X size={18} /></button></header><form className="mobile-subscription-modal-body mobile-payment-form" onSubmit={submit}><label>Client ID<input type="number" min="1" required value={form.client_id} onChange={(event) => setForm({ ...form, client_id: event.target.value })} /></label><label>Duration<select value={form.duration_months} onChange={(event) => setForm({ ...form, duration_months: event.target.value })}>{plans.map((plan) => <option key={plan.id} value={plan.duration_months}>{plan.duration_months} months · {money(plan.total_amount, plan.currency)}</option>)}</select></label><label>Payment method<select value={form.payment_method} onChange={(event) => setForm({ ...form, payment_method: event.target.value })}><option>Cash</option><option>Bank transfer</option><option>Mobile money</option><option>Other</option></select></label><label>Notes (optional)<textarea rows="3" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></label><button className="primary-button" disabled={saving}>{saving ? "Saving…" : "Save payment and issue receipt"}</button></form></section></div>}{preview && <ReceiptPreviewModal receiptId={preview.receipt_id} title="Subscription receipt preview" onClose={() => setPreview(null)} onDownload={() => download(preview)} loadPdf={loadPdf} />}</div>;
 }
-
