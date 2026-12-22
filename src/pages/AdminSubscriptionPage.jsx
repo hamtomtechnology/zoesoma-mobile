@@ -1,18 +1,70 @@
 import { useEffect, useState } from "react";
-import { CreditCard, Download, Plus, RefreshCw } from "lucide-react";
+import { CreditCard, Plus, RefreshCw } from "lucide-react";
 import LoadingState from "../components/LoadingState";
 import { getData, postData } from "../services/api";
 
 const money = (value, currency = "USD") => `${currency} ${Number(value || 0).toFixed(2)}`;
-const date = (value) => value ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(value)) : "Not recorded";
 const rowsOf = (value) => Array.isArray(value) ? value : Array.isArray(value?.data) ? value.data : [];
 
 export default function AdminSubscriptionPage() {
-  const [data, setData] = useState(null); const [plans, setPlans] = useState([]); const [error, setError] = useState(""); const [form, setForm] = useState({ client_id: "", duration_months: "3", payment_method: "", payment_reference: "", notes: "" });
-  const load = async () => { setError(""); try { const [subscriptions, availablePlans] = await Promise.all([getData("/admin/client-subscriptions?per_page=50"), getData("/admin/client-subscriptions/plans")]); setData(subscriptions); setPlans(availablePlans); } catch (requestError) { setError(requestError.message); } };
+  const [data, setData] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [error, setError] = useState("");
+  const [receipt, setReceipt] = useState("");
+  const [form, setForm] = useState({ client_id: "", duration_months: "3", payment_method: "", notes: "" });
+
+  const load = async () => {
+    setError("");
+    try {
+      const [subscriptions, availablePlans] = await Promise.all([
+        getData("/admin/client-subscriptions?per_page=50"),
+        getData("/admin/client-subscriptions/plans"),
+      ]);
+      setData(subscriptions);
+      setPlans(availablePlans);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
+
   useEffect(() => { load(); }, []);
+
   const selectedPlan = plans.find((plan) => String(plan.duration_months) === String(form.duration_months));
-  const submit = async (event) => { event.preventDefault(); setError(""); try { await postData("/admin/client-subscriptions/payments", form); setForm({ client_id: "", duration_months: "3", payment_method: "", payment_reference: "", notes: "" }); await load(); } catch (requestError) { setError(requestError.message); } };
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setReceipt("");
+    try {
+      const result = await postData("/admin/client-subscriptions/payments", form);
+      setForm({ client_id: "", duration_months: "3", payment_method: "", notes: "" });
+      setReceipt(`Payment saved. Reference ${result.payment_reference}; receipt ${result.receipt_number} issued.`);
+      await load();
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
+
   if (!data && !error) return <LoadingState label="Loading client subscriptions" />;
-  return <div className="page-stack"><header className="page-heading"><div><p className="eyebrow">CLIENT FINANCIAL CONTROL</p><h1>Payments &amp; Receipts</h1><p>Confirm manual client subscriptions and issue official receipts. Amounts are calculated by the server.</p></div><button className="icon-button icon-button--outlined" onClick={load}><RefreshCw size={18} /></button></header>{error && <div className="notice notice--error">{error}</div>}<section className="summary-grid">{plans.map((plan) => <article className="summary-card" key={plan.id}><CreditCard size={19} /><span>{plan.duration_months}-month plan</span><strong>{money(plan.total_amount, plan.currency)}</strong><small>{money(plan.monthly_amount, plan.currency)} per month</small></article>)}</section><section className="content-card"><div className="section-heading"><div><h2>Record confirmed payment</h2><p>Use the database client ID and the official payment reference.</p></div><Plus size={20} /></div><form className="form-grid" onSubmit={submit}><label>Client ID<input type="number" min="1" required value={form.client_id} onChange={(event) => setForm({ ...form, client_id: event.target.value })} /></label><label>Duration<select value={form.duration_months} onChange={(event) => setForm({ ...form, duration_months: event.target.value })}>{plans.map((plan) => <option key={plan.id} value={plan.duration_months}>{plan.duration_months} months — {money(plan.total_amount, plan.currency)}</option>)}</select></label><label>Payment method<input required value={form.payment_method} onChange={(event) => setForm({ ...form, payment_method: event.target.value })} placeholder="Bank transfer, cash..." /></label><label>Payment reference<input required value={form.payment_reference} onChange={(event) => setForm({ ...form, payment_reference: event.target.value })} /></label><label className="full-width">Notes<textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></label><div className="full-width"><strong>Server total: {selectedPlan ? money(selectedPlan.total_amount, selectedPlan.currency) : "—"}</strong><button className="primary-button" type="submit">Confirm &amp; issue receipt</button></div></form></section><section className="content-card"><div className="section-heading"><div><h2>Subscription records</h2><p>Existing client periods remain unchanged when pricing is updated.</p></div></div>{rowsOf(data).map((row) => <div className="data-row" key={row.client.id}><div><strong>{row.client.full_name}</strong><small>{row.client.client_code || "Pending approval"} · {row.subscription.status}</small></div><strong>{row.subscription.total_amount ? money(row.subscription.total_amount) : "No plan"}</strong></div>)}</section></div>;
+
+  return <div className="page-stack">
+    <header className="page-heading">
+      <div><p className="eyebrow">CLIENT FINANCIAL CONTROL</p><h1>CLIENT SUBSCRIPTIONS</h1><p>Confirm manual client subscriptions and issue official receipts. References are generated automatically.</p></div>
+      <button className="icon-button icon-button--outlined" onClick={load}><RefreshCw size={18} /></button>
+    </header>
+    {error && <div className="notice notice--error">{error}</div>}
+    {receipt && <div className="notice notice--info">{receipt}</div>}
+    <section className="summary-grid">{plans.map((plan) => <article className="summary-card" key={plan.id}><CreditCard size={19} /><span>{plan.duration_months}-month plan</span><strong>{money(plan.total_amount, plan.currency)}</strong><small>{money(plan.monthly_amount, plan.currency)} per month</small></article>)}</section>
+    <section className="content-card">
+      <div className="section-heading"><div><h2>Record confirmed payment</h2><p>The amount, payment reference and receipt number are generated by the server.</p></div><Plus size={20} /></div>
+      <form className="form-grid" onSubmit={submit}>
+        <label>Client ID<input type="number" min="1" required value={form.client_id} onChange={(event) => setForm({ ...form, client_id: event.target.value })} /></label>
+        <label>Duration<select value={form.duration_months} onChange={(event) => setForm({ ...form, duration_months: event.target.value })}>{plans.map((plan) => <option key={plan.id} value={plan.duration_months}>{plan.duration_months} months — {money(plan.total_amount, plan.currency)}</option>)}</select></label>
+        <label>Payment method<input required value={form.payment_method} onChange={(event) => setForm({ ...form, payment_method: event.target.value })} placeholder="Cash, bank transfer..." /></label>
+        <label className="full-width">Notes<textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></label>
+        <div className="full-width"><strong>Server total: {selectedPlan ? money(selectedPlan.total_amount, selectedPlan.currency) : "—"}</strong><button className="primary-button" type="submit">Save payment &amp; issue receipt</button></div>
+      </form>
+    </section>
+    <section className="content-card"><div className="section-heading"><div><h2>Subscription records</h2><p>Existing client periods remain unchanged when pricing is updated.</p></div></div>{rowsOf(data).map((row) => <div className="data-row" key={row.client.id}><div><strong>{row.client.full_name}</strong><small>{row.client.client_code || "Pending approval"} · {row.subscription.status}</small></div><strong>{row.subscription.total_amount ? money(row.subscription.total_amount) : "No plan"}</strong></div>)}</section>
+  </div>;
 }
+
