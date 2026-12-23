@@ -6,11 +6,11 @@ on:
       version_code:
         description: "Google Play version code (must be higher than the published version)"
         required: true
-        default: "2"
+        default: "3"
       version_name:
         description: "User-visible version name"
         required: true
-        default: "1.1.0"
+        default: "1.1.1"
 
 jobs:
   release:
