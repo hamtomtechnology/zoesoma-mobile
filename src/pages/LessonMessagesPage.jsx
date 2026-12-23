@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CheckCheck, Circle, MessageCircle, Send, ShieldCheck } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { getData, postData } from "../services/api";
 import LoadingState from "../components/LoadingState";
 import { useAuthStore } from "../store/authStore";
@@ -12,12 +12,10 @@ const lastSeen = (teacher) => teacher?.is_online ? "Online now" : teacher?.last_
 export default function LessonMessagesPage() {
   const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
-  const location = useLocation();
   const teacherView = user?.role === "teacher";
   const prefix = teacherView ? "/teacher" : "/student-portal";
-  const requestedId = useMemo(() => new URLSearchParams(location.search).get("request"), [location.search]);
   const [conversations, setConversations] = useState([]);
-  const [selectedId, setSelectedId] = useState(requestedId || null);
+  const [selectedId, setSelectedId] = useState(null);
   const [conversation, setConversation] = useState(null);
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
@@ -40,15 +38,18 @@ export default function LessonMessagesPage() {
   };
   const openConversation = async (id) => {
     setSelectedId(id); setError("");
+    if (user?.demo) {
+      setConversation(conversations.find((item) => String(item.id) === String(id)) || demoConversation);
+      return;
+    }
     try { setConversation(await getData(`${prefix}/conversations/${id}`)); } catch (requestError) { setError(requestError.message); }
   };
   useEffect(() => {
     if (user?.demo) {
-      setConversations([demoConversation]); setConversation(demoConversation); setSelectedId("demo-request"); setLoading(false); return;
+      setConversations([demoConversation]); setConversation(null); setSelectedId(null); setLoading(false); return;
     }
     void loadConversations();
   }, [prefix, user?.demo]);
-  useEffect(() => { if (requestedId && !user?.demo) void openConversation(requestedId); }, [requestedId, user?.demo]);
   useEffect(() => {
     if (user?.demo) return undefined;
     const timer = window.setInterval(() => { void loadConversations(true); if (selectedId) void openConversation(selectedId); }, 15000);
