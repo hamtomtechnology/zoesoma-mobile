@@ -166,16 +166,18 @@ export default function AppShell() {
     clients: 0,
     total: 0,
   });
+  const [unreadMessages, setUnreadMessages] = useState(0);
   const bottomKeys = isAdmin
     ? ["home", "admin-members", "admin-clients", "admin-cards"]
     : user?.role === "network_user"
     ? ["home", "network", "earnings"]
     : user?.role === "teacher"
-    ? ["teacher-dashboard", "teacher-requests", "teacher-reviews"]
+    ? ["teacher-dashboard", "teacher-requests", "teacher-messages"]
     : links.slice(0, 3).map(([key]) => key);
   const bottomLinks = bottomKeys
     .map((key) => links.find((link) => link[0] === key))
     .filter(Boolean);
+  const messageKey = user?.role === "teacher" ? "teacher-messages" : "messages";
   const loadPendingApprovals = async () => {
     if (!isAdmin) return;
     try {
@@ -203,6 +205,40 @@ export default function AppShell() {
     return () =>
       window.removeEventListener("pending-approvals-changed", refresh);
   }, [isAdmin]);
+  useEffect(() => {
+    if (!["student", "teacher"].includes(user?.role)) {
+      setUnreadMessages(0);
+      return undefined;
+    }
+    if (user?.demo) {
+      setUnreadMessages(1);
+      return undefined;
+    }
+    const endpoint = user.role === "teacher" ? "/teacher/conversations" : "/student-portal/conversations";
+    const loadUnreadMessages = async () => {
+      try {
+        const response = await getData(endpoint);
+        const rows = Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : [];
+        setUnreadMessages(rows.reduce((total, row) => total + Number(row.unread_count || 0), 0));
+      } catch {
+        setUnreadMessages(0);
+      }
+    };
+    void loadUnreadMessages();
+    const refresh = (event) => {
+      if (event?.detail?.unreadCount !== undefined) {
+        setUnreadMessages(Number(event.detail.unreadCount) || 0);
+        return;
+      }
+      void loadUnreadMessages();
+    };
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("messages-count-changed", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("messages-count-changed", refresh);
+    };
+  }, [user?.role]);
   const signOut = async () => {
     await logout();
     navigate("/login");
@@ -265,6 +301,8 @@ export default function AppShell() {
                 ? pendingApprovals.members
                 : key === "admin-client-registrations"
                 ? pendingApprovals.clients
+                : key === messageKey
+                ? unreadMessages
                 : 0;
             const section = isAdmin
               ? adminSectionLabels[key]
@@ -281,8 +319,8 @@ export default function AppShell() {
                 >
                   <Icon size={19} />
                   <span>{label}</span>
-                  {isAdmin && count > 0 && (
-                    <i className="nav-pending-badge">
+                  {count > 0 && (
+                    <i className={`nav-pending-badge ${key === messageKey ? "nav-message-badge" : ""}`}>
                       {count > 99 ? "99+" : count}
                     </i>
                   )}
@@ -328,6 +366,9 @@ export default function AppShell() {
                 ? "Receipts"
                 : label}
             </span>
+            {key === messageKey && unreadMessages > 0 && (
+              <i className="bottom-message-badge">{unreadMessages > 99 ? "99+" : unreadMessages}</i>
+            )}
           </NavLink>
         ))}
         <button
