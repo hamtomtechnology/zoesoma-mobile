@@ -757,6 +757,7 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .mobile-payment-client-context small { color: #52717b; font-size: .66rem; overflow-wrap: anywhere; }
 .mobile-payment-form .review-note { margin: 0; padding: 11px 12px; color: #705d47; border-radius: 11px; background: #fff8ef; font-size: .68rem; line-height: 1.45; }
 .mobile-payment-form .review-note strong { color: #123a50; }
+.mobile-payment-form .review-note { display: none; }
 .teacher-directory-card { min-height: 178px; border-radius: 16px; flex-direction: column; align-items: stretch; justify-content: space-between; }
 .teacher-directory-card .teacher-directory-avatar { width: 56px; height: 56px; }
 .teacher-directory-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
