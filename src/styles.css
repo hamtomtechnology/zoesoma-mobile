@@ -1394,6 +1394,37 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 @media (max-width: 900px) { .subscription-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .admin-subscriptions-mobile > .page-heading { padding: 18px 16px; border-radius: 18px; }.admin-subscriptions-mobile > .page-heading h1 { font-size: 1.72rem; }.subscription-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }.subscription-plan-grid .summary-card { min-height: 112px; padding: 13px; }.subscription-plan-grid .summary-card strong { font-size: 1rem; }.admin-subscriptions-mobile > .content-card { padding: 16px; border-radius: 18px; }.admin-subscriptions-mobile > .content-card .section-heading { align-items: flex-start; flex-direction: column; gap: 11px; }.admin-subscriptions-mobile > .content-card .section-heading .primary-button { width: 100%; } }
 
+/* Match the compact mobile web-admin subscription ledger. */
+.subscription-header-action { margin-top: 8px; min-height: 39px; padding: 0 13px; font-size: .7rem; }
+.mobile-subscription-list-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 0 14px 9px; color: #6d9099; font-size: .59rem; font-weight: 900; letter-spacing: .08em; text-transform: capitalize; }
+.mobile-subscription-list-heading span:last-child { padding-right: 9px; }
+@media (max-width: 680px) {
+  .admin-subscriptions-mobile { gap: 12px; }
+  .admin-subscriptions-mobile > .page-heading { display: block; padding: 14px 16px 8px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .admin-subscriptions-mobile > .page-heading h1 { font-size: 1.45rem; letter-spacing: -.035em; text-transform: uppercase; }
+  .admin-subscriptions-mobile > .page-heading p:not(.eyebrow) { max-width: 310px; font-size: .68rem; line-height: 1.38; }
+  .admin-subscriptions-mobile > .page-heading .subscription-refresh { position: absolute; right: 18px; top: 19px; width: 39px; min-width: 39px; height: 39px; padding: 0; overflow: hidden; border-radius: 12px; }
+  .admin-subscriptions-mobile > .page-heading .subscription-refresh svg { margin: auto; }
+  .subscription-header-action { margin-top: 8px; min-height: 35px; padding: 0 12px; border-radius: 9px; font-size: .62rem; }
+  .subscription-plan-grid { display: none; }
+  .admin-subscriptions-mobile > .content-card { padding: 12px; border: 1px solid #dcebed; border-radius: 10px; background: #fff; box-shadow: 0 4px 12px rgba(18,58,80,.04); }
+  .admin-subscriptions-mobile > .content-card .subscription-records-heading { display: none; }
+  .mobile-subscription-filter { display: grid; gap: 8px; margin: 0 0 13px; padding: 9px; border: 1px solid #e1edef; border-radius: 10px; background: #f7fbfc; }
+  .mobile-subscription-filter > div { min-width: 0; min-height: 35px; padding: 0 8px; border-radius: 8px; }
+  .mobile-subscription-filter input, .mobile-subscription-filter select { height: 35px; font-size: .65rem; }
+  .mobile-subscription-filter select { width: 100%; padding: 0 8px; }
+  .mobile-subscription-list-heading { padding: 0 10px 8px; font-size: .53rem; }
+  .mobile-subscription-list { gap: 0; overflow: hidden; border: 1px solid #edf3f4; border-radius: 9px; }
+  .mobile-subscription-client { grid-template-columns: 25px minmax(0,1fr) auto; min-height: 64px; gap: 8px; padding: 10px; border: 0; border-bottom: 1px solid #edf3f4; border-radius: 0; box-shadow: none; }
+  .mobile-subscription-client:last-child { border-bottom: 0; }
+  .mobile-subscription-client:hover { background: #f6fcfc; box-shadow: none; }
+  .mobile-subscription-avatar { width: 23px; height: 23px; border-radius: 50%; font-size: .5rem; }
+  .mobile-subscription-client strong { font-size: .62rem; }
+  .mobile-subscription-client small { margin-top: 2px; font-size: .51rem; }
+  .mobile-subscription-client .mobile-subscription-status { grid-column: auto; justify-self: end; padding: 5px 8px; font-size: .53rem; }
+  .mobile-subscription-client .mobile-subscription-status small { display: none; }
+}
+
 .teacher-registration-form select[multiple] { min-height: 116px; padding: 10px 12px; }
 .teacher-registration-form select[multiple] option { padding: 8px 6px; border-radius: 6px; }
 .teacher-dashboard-grid > .teacher-portal-panel:first-child { display: none !important; }
