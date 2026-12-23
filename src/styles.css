@@ -1588,3 +1588,21 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .client-project-countdown.is-completed .client-countdown-values b { color:#17627b; }
 .client-project-countdown.is-completed .client-countdown-values small, .client-project-countdown.is-completed em { color:#668e9a; }
 .client-project-detail-caption { display:grid; gap:6px; color:#76929a; font-size:.65rem; }
+
+/* Teacher ratings */
+.star-rating { display:inline-flex; align-items:center; gap:2px; color:#d68a22; }
+.star-rating svg { flex:0 0 auto; }
+.teacher-rating-summary { display:inline-flex; align-items:center; gap:5px; color:#b66c17; font-size:.68rem; white-space:nowrap; }
+.teacher-rating-summary .star-rating { gap:1px; }
+.teacher-rating-summary .star-rating svg { width:12px; height:12px; }
+.teacher-rating-summary b { font-size:.7rem; }
+.teacher-rating-summary small { color:#78929a; font-size:.6rem; }
+.star-rating--interactive { gap:6px; padding:8px 10px; border:1px solid #f1d8a9; border-radius:13px; background:#fffaf1; }
+.star-rating--interactive button { display:grid; width:34px; height:34px; place-items:center; padding:0; border:0; border-radius:9px; color:#c9d3d5; background:transparent; cursor:pointer; }
+.star-rating--interactive button:hover, .star-rating--interactive button.is-filled { color:#e09a29; background:#fff0d0; }
+.teacher-rating-picker { display:grid; justify-items:center; gap:8px; padding:16px; border:1px solid #dcebed; border-radius:15px; background:#f8fcfc; }
+.teacher-rating-picker small { color:#72919a; font-size:.62rem; font-weight:900; letter-spacing:.1em; }
+.teacher-rating-picker strong { color:#315d68; font-size:.75rem; }
+.teacher-request-rated { display:inline-flex; align-items:center; gap:4px; margin-top:8px; color:#bd741c; font-size:.68rem; font-weight:800; }
+.teacher-rating-modal textarea { width:100%; padding:11px 12px; border:1px solid #c8dfe4; border-radius:11px; outline:0; color:#123a50; background:#fff; font:inherit; resize:vertical; }
+.teacher-stat-card em { color:#78929a; font-size:.62rem; font-style:normal; }
