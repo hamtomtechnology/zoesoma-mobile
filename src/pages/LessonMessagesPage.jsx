@@ -23,6 +23,16 @@ export default function LessonMessagesPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const demoConversation = {
+    id: "demo-request",
+    status: "accepted",
+    subject: "Mathematics",
+    teacher: { full_name: "Tariro Moyo", average_rating: "4.8", is_online: true, last_seen_at: new Date().toISOString() },
+    messages: [
+      { id: "demo-request-message", mine: true, message_type: "lesson_request", body: "PROFESSIONAL LESSON REQUEST\nSubject: Mathematics\nEducational level: Secondary\nTeaching method: Online lessons\nPreferred times: Saturday morning", created_at: new Date().toISOString() },
+      { id: "demo-reply-message", mine: false, message_type: "message", body: "Thank you for your request. I can assist with the Saturday morning lessons. Let us coordinate the preferred time here.", created_at: new Date().toISOString() },
+    ],
+  };
   const loadConversations = async (quiet = false) => {
     if (!quiet) setLoading(true);
     try { setConversations(records(await getData(`${prefix}/conversations`))); setError(""); } catch (requestError) { setError(requestError.message); } finally { if (!quiet) setLoading(false); }
@@ -31,16 +41,29 @@ export default function LessonMessagesPage() {
     setSelectedId(id); setError("");
     try { setConversation(await getData(`${prefix}/conversations/${id}`)); } catch (requestError) { setError(requestError.message); }
   };
-  useEffect(() => { void loadConversations(); }, [prefix]);
-  useEffect(() => { if (requestedId) void openConversation(requestedId); }, [requestedId]);
   useEffect(() => {
+    if (user?.demo) {
+      setConversations([demoConversation]); setConversation(demoConversation); setSelectedId("demo-request"); setLoading(false); return;
+    }
+    void loadConversations();
+  }, [prefix, user?.demo]);
+  useEffect(() => { if (requestedId && !user?.demo) void openConversation(requestedId); }, [requestedId, user?.demo]);
+  useEffect(() => {
+    if (user?.demo) return undefined;
     const timer = window.setInterval(() => { void loadConversations(true); if (selectedId) void openConversation(selectedId); }, 15000);
     return () => window.clearInterval(timer);
   }, [selectedId, prefix]);
   const send = async (event) => {
     event.preventDefault(); if (!body.trim() || !selectedId) return;
     setBusy(true); setError("");
-    try { await postData(`${prefix}/conversations/${selectedId}/messages`, { body: body.trim() }); setBody(""); await openConversation(selectedId); await loadConversations(true); } catch (requestError) { setError(requestError.message); } finally { setBusy(false); }
+    try {
+      if (user?.demo) {
+        const message = { id: `demo-${Date.now()}`, mine: true, message_type: "message", body: body.trim(), created_at: new Date().toISOString() };
+        setConversation((current) => ({ ...current, messages: [...(current?.messages || []), message] })); setBody("");
+      } else {
+        await postData(`${prefix}/conversations/${selectedId}/messages`, { body: body.trim() }); setBody(""); await openConversation(selectedId); await loadConversations(true);
+      }
+    } catch (requestError) { setError(requestError.message); } finally { setBusy(false); }
   };
   if (loading && !conversations.length) return <LoadingState label="Loading messages" />;
   const active = conversation || conversations.find((item) => String(item.id) === String(selectedId));
