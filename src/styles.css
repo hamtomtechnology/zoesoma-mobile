@@ -1571,3 +1571,18 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
   .app-shell--client .bottom-link svg { flex: 0 0 auto; }
   .app-shell--client .bottom-link span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Client dashboard already has its own portfolio summary above; do not show
+   the generic workspace panel and unrelated role statistics below it. */
+.app-shell--client .page-stack > .welcome-panel,
+.app-shell--client .page-stack > .stats-grid { display:none; }
+
+.client-project-countdown { display:grid; gap:5px; width:100%; margin-top:4px; padding:7px 6px; border:1px solid #b9e3ea; border-radius:10px; color:#fff; background:linear-gradient(115deg,#0d5367,#218ea5); box-shadow:0 5px 12px rgba(13,83,103,.12); overflow:hidden; }
+.client-project-countdown .client-countdown-values { display:flex; align-items:center; justify-content:center; gap:clamp(3px,1vw,7px); font-variant-numeric:tabular-nums; }
+.client-project-countdown .client-countdown-values span { display:grid; gap:2px; min-width:0; text-align:center; }
+.client-project-countdown .client-countdown-values b { color:#fff; font-size:clamp(.54rem,1.6vw,.72rem); line-height:1; font-weight:900; }
+.client-project-countdown .client-countdown-values small { color:#c8edf2; font-size:.3rem; font-weight:900; letter-spacing:.015em; text-transform:uppercase; }
+.client-project-countdown em { color:#d8f3f5; font-size:.52rem; font-style:normal; font-weight:800; text-align:center; }
+.client-project-countdown.is-completed { color:#17627b; border-color:#c9dfe7; background:#eef7fa; }
+.client-project-countdown.is-completed .client-countdown-values b { color:#17627b; }
+.client-project-countdown.is-completed .client-countdown-values small, .client-project-countdown.is-completed em { color:#668e9a; }

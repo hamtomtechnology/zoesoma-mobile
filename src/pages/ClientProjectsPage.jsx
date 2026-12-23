@@ -32,28 +32,31 @@ const readable = (value) =>
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-function countdownLabel(endAt, now = Date.now()) {
-  if (!endAt) return "Timeline not set";
+function countdownParts(endAt, now = Date.now()) {
+  if (!endAt) return null;
   const remaining = new Date(endAt).getTime() - now;
-  if (!Number.isFinite(remaining)) return "Timeline not set";
-  if (remaining <= 0) return "Cycle completed";
-  const totalMinutes = Math.floor(remaining / 60000);
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = totalMinutes % 60;
-  if (days > 0) return `${days}d ${hours}h remaining`;
-  if (hours > 0) return `${hours}h ${minutes}m remaining`;
-  return `${Math.max(1, minutes)}m remaining`;
+  if (!Number.isFinite(remaining)) return null;
+  const value = Math.max(0, remaining);
+  return {
+    complete: remaining <= 0,
+    days: Math.floor(value / 86400000),
+    hours: Math.floor((value % 86400000) / 3600000),
+    minutes: Math.floor((value % 3600000) / 60000),
+    seconds: Math.floor((value % 60000) / 1000),
+    milliseconds: Math.floor(value % 1000),
+  };
 }
 
 function ProjectCountdown({ endAt }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    const timer = window.setInterval(() => setNow(Date.now()), 50);
     return () => window.clearInterval(timer);
   }, []);
-  const completed = endAt && new Date(endAt).getTime() <= now;
-  return <span className={`client-project-countdown ${completed ? "is-completed" : ""}`}>{countdownLabel(endAt, now)}</span>;
+  const timer = countdownParts(endAt, now);
+  if (!timer) return <span className="client-project-countdown">Timeline not set</span>;
+  const units = [[timer.days, "Days", 2], [timer.hours, "Hours", 2], [timer.minutes, "Minutes", 2], [timer.seconds, "Seconds", 2], [timer.milliseconds, "Milliseconds", 3]];
+  return <div className={`client-project-countdown ${timer.complete ? "is-completed" : ""}`}><div className="client-countdown-values">{units.map(([value, unit, length]) => <span key={unit}><b>{String(value).padStart(length, "0")}</b><small>{unit}</small></span>)}</div>{timer.complete && <em>Cycle completed</em>}</div>;
 }
 
 function ProjectDetail({ project, onClose }) {
