@@ -114,8 +114,6 @@ export default function DashboardPage() {
       const endpoint =
         user.role === "network_user"
           ? "/member-portal/earnings"
-          : user.role === "client"
-          ? "/client-portal/dashboard"
           : user.role === "student"
           ? "/student-portal/dashboard"
           : user.role === "administrator" || user.role === "managing_director"
@@ -130,6 +128,36 @@ export default function DashboardPage() {
           getData("/member-portal/network"),
         ]);
         setData({ earnings, progress, network });
+      } else if (user.role === "client") {
+        // Client dashboard cards use the same batch assignments and
+        // subscription records as the Projects and Receipts sections.
+        // Keep the legacy dashboard response as a source for financial
+        // history while letting the batch endpoint remain the project source
+        // of truth.
+        const results = await Promise.allSettled([
+          getData("/client-portal/dashboard"),
+          getData("/client-portal/batch-project-dashboard"),
+          getData("/client-portal/subscription"),
+        ]);
+        const dashboard = results[0].status === "fulfilled" ? results[0].value : {};
+        const batch = results[1].status === "fulfilled" ? results[1].value : {};
+        const subscription = results[2].status === "fulfilled" ? results[2].value?.subscription || {} : {};
+        if (!dashboard.client && !batch.client) throw new Error("Your client records could not be loaded.");
+        const legacySummary = dashboard.summary || {};
+        const projects = Array.isArray(batch.projects) ? batch.projects : (Array.isArray(dashboard.projects) ? dashboard.projects : []);
+        setData({
+          ...dashboard,
+          client: dashboard.client || batch.client,
+          projects,
+          subscription,
+          summary: {
+            ...legacySummary,
+            active_project_count: batch.active_projects ?? legacySummary.active_project_count ?? projects.length,
+            project_count: projects.length || legacySummary.project_count || 0,
+            total_capital_invested: batch.total_capital_invested ?? legacySummary.total_amount_invested ?? legacySummary.total_capital_invested ?? 0,
+            completed_projects: batch.completed_projects ?? legacySummary.completed_projects ?? 0,
+          },
+        });
       } else setData(await getData(endpoint));
     } catch (e) {
       setError(e.message);
@@ -166,7 +194,7 @@ export default function DashboardPage() {
   const clientProjects = Array.isArray(data?.projects) ? data.projects : [];
   const clientSubscription = data?.subscription || {};
   const clientProjectCount = data?.summary?.active_project_count ?? clientProjects.length;
-  const clientCapital = data?.summary?.total_capital_invested ?? data?.summary?.capital_invested ?? 0;
+  const clientCapital = data?.summary?.total_capital_invested ?? data?.summary?.total_amount_invested ?? data?.summary?.capital_invested ?? 0;
   const hasTuitionPlan = Number(studentTuition.annual_fee || 0) > 0;
   const money = (value, currency = studentTuition.currency || "USD") =>
     `${currency} ${Number(value || 0).toFixed(2)}`;

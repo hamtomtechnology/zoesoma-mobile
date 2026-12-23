@@ -1564,3 +1564,10 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .client-project-countdown::before { width:5px; height:5px; margin-right:5px; border-radius:50%; background:#32a992; content:""; }
 .client-project-countdown.is-completed { color:#17627b; border-color:#c9dfe7; background:#eef7fa; }
 .client-project-countdown.is-completed::before { background:#6d9cac; }
+
+@media (max-width: 819px) {
+  .app-shell--client .bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .app-shell--client .bottom-link { min-width: 0; white-space: nowrap; font-size: .61rem; }
+  .app-shell--client .bottom-link svg { flex: 0 0 auto; }
+  .app-shell--client .bottom-link span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+}

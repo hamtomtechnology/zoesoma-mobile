@@ -321,6 +321,8 @@ export default function AppShell() {
                 ? "Cards"
                 : key === "student-cycles"
                 ? "Cycles"
+                : key === "subscription"
+                ? "Receipts"
                 : label}
             </span>
           </NavLink>
