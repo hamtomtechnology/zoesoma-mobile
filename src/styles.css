@@ -1578,6 +1578,7 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .app-shell--client .page-stack > .stats-grid { display:none; }
 
 .client-project-countdown { display:grid; gap:5px; width:100%; margin-top:4px; padding:7px 6px; border:1px solid #b9e3ea; border-radius:10px; color:#fff; background:linear-gradient(115deg,#0d5367,#218ea5); box-shadow:0 5px 12px rgba(13,83,103,.12); overflow:hidden; }
+.client-project-card > .client-project-countdown { min-height:52px; align-content:center; }
 .client-project-countdown .client-countdown-values { display:flex; align-items:center; justify-content:center; gap:clamp(3px,1vw,7px); font-variant-numeric:tabular-nums; }
 .client-project-countdown .client-countdown-values span { display:grid; gap:2px; min-width:0; text-align:center; }
 .client-project-countdown .client-countdown-values b { color:#fff; font-size:clamp(.54rem,1.6vw,.72rem); line-height:1; font-weight:900; }
