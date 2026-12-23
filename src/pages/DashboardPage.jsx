@@ -99,6 +99,7 @@ function Stat({ icon: Icon, label, value, tone = "" }) {
 export default function DashboardPage() {
   const { user } = useAuthStore();
   const isStudent = user.role === "student";
+  const isClient = user.role === "client";
   const isAdmin =
     user.role === "administrator" || user.role === "managing_director";
   const [data, setData] = useState(null);
@@ -161,6 +162,11 @@ export default function DashboardPage() {
     Math.max(0, Number(studentProject?.progress_percentage || 0))
   );
   const studentTuition = data?.summary?.tuition || {};
+  const clientProfile = data?.client || data?.profile || {};
+  const clientProjects = Array.isArray(data?.projects) ? data.projects : [];
+  const clientSubscription = data?.subscription || {};
+  const clientProjectCount = data?.summary?.active_project_count ?? clientProjects.length;
+  const clientCapital = data?.summary?.total_capital_invested ?? data?.summary?.capital_invested ?? 0;
   const hasTuitionPlan = Number(studentTuition.annual_fee || 0) > 0;
   const money = (value, currency = studentTuition.currency || "USD") =>
     `${currency} ${Number(value || 0).toFixed(2)}`;
@@ -461,6 +467,28 @@ export default function DashboardPage() {
             </p>
           </div>
         </section>
+      )}
+      {isClient && (
+        <>
+          <section className="client-mobile-hero">
+            <div className="client-mobile-hero__copy">
+              <span className="client-mobile-hero__eyebrow"><BriefcaseBusiness size={15} /> CLIENT PORTAL</span>
+              <h2>{clientProfile.full_name || user.name || "Client account"}</h2>
+              <p>Projects, investment records and official subscription receipts in one secure workspace.</p>
+              <div className="client-mobile-hero__meta"><span><small>CLIENT ID</small><strong>{clientProfile.client_code || user.client_code || "—"}</strong></span><span><small>STATUS</small><strong>{user.status === "active" ? "Active" : user.status || "Active"}</strong></span></div>
+            </div>
+            <span className="client-mobile-hero__seal"><ShieldCheck size={27} /></span>
+          </section>
+          <section className="client-mobile-stats">
+            <article><Layers3 size={18} /><small>ACTIVE PROJECTS</small><strong>{clientProjectCount}</strong></article>
+            <article><WalletCards size={18} /><small>INVESTED CAPITAL</small><strong>USD {Number(clientCapital || 0).toFixed(2)}</strong></article>
+            <article><CreditCard size={18} /><small>SUBSCRIPTION</small><strong>{clientSubscription.status === "active" ? "Active" : clientSubscription.status || "Not started"}</strong></article>
+          </section>
+          <section className="client-mobile-actions">
+            <Link to="/projects" className="quick-card"><Layers3 size={19} /><span>View my projects</span><ArrowUpRight size={16} /></Link>
+            <Link to="/subscription" className="quick-card"><CreditCard size={19} /><span>Subscription receipts</span><ArrowUpRight size={16} /></Link>
+          </section>
+        </>
       )}
       <section className="welcome-panel">
         <div>
