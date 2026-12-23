@@ -32,6 +32,30 @@ const readable = (value) =>
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+function countdownLabel(endAt, now = Date.now()) {
+  if (!endAt) return "Timeline not set";
+  const remaining = new Date(endAt).getTime() - now;
+  if (!Number.isFinite(remaining)) return "Timeline not set";
+  if (remaining <= 0) return "Cycle completed";
+  const totalMinutes = Math.floor(remaining / 60000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0) return `${days}d ${hours}h remaining`;
+  if (hours > 0) return `${hours}h ${minutes}m remaining`;
+  return `${Math.max(1, minutes)}m remaining`;
+}
+
+function ProjectCountdown({ endAt }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const completed = endAt && new Date(endAt).getTime() <= now;
+  return <span className={`client-project-countdown ${completed ? "is-completed" : ""}`}>{countdownLabel(endAt, now)}</span>;
+}
+
 function ProjectDetail({ project, onClose }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -64,13 +88,13 @@ function ProjectDetail({ project, onClose }) {
           <div className="client-project-detail-metrics">
             <article><CircleDollarSign size={18} /><small>Capital invested</small><strong>{money(detail.capital_invested)}</strong></article>
             <article><TrendingUp size={18} /><small>Expected profit / cycle</small><strong>{detail.expected_profit == null ? "To be confirmed" : money(detail.expected_profit)}</strong></article>
-            <article><CalendarDays size={18} /><small>Expected completion</small><strong>{date(detail.expected_end_at)}</strong></article>
+            <article><CalendarDays size={18} /><small>Expected completion</small><strong>{date(detail.expected_end_at)}</strong><ProjectCountdown endAt={detail.expected_end_at} /></article>
             <article><Clock3 size={18} /><small>Current stage</small><strong>{detail.current_stage || "Awaiting project start"}</strong></article>
           </div>
           <div className="client-project-detail-progress">
             <div><span>Production cycle progress</span><strong>{Number(detail.progress_percentage || 0)}%</strong></div>
             <div className="client-project-progress"><span style={{ width: `${Math.min(100, Number(detail.progress_percentage || 0))}%` }} /></div>
-            <small>Started {date(detail.started_at)} · End date {date(detail.expected_end_at)}</small>
+            <small>Started {date(detail.started_at)} · End date {date(detail.expected_end_at)} · <ProjectCountdown endAt={detail.expected_end_at} /></small>
           </div>
           <section className="client-project-timeline">
             <div className="client-project-section-heading"><div><span className="eyebrow">VERIFIED UPDATES</span><h3>Project history</h3></div><span>{updates.length} update{updates.length === 1 ? "" : "s"}</span></div>
@@ -127,7 +151,7 @@ function ClientProjectsContent() {
           return <article className="client-project-card" key={project.assignment_id || `${project.batch}-${project.project}`}>
             <div className="client-project-card-top"><span className="client-project-sector"><Leaf size={16} /> {readable(project.project || "Project")}</span><span className={`client-project-status client-project-status--${String(project.status || "active").toLowerCase()}`}>{readable(project.status || "active")}</span></div>
             <h3>{project.batch || "Assigned project"}</h3><p className="client-project-cycle">{project.current_stage || "Awaiting project start"}</p>
-            <div className="client-project-card-metrics"><div><small>Capital invested</small><strong>{money(project.capital_invested)}</strong></div><div><small>Expected profit</small><strong>{project.expected_profit == null ? "To be confirmed" : money(project.expected_profit)}</strong></div><div><small>Expected end</small><strong>{date(project.expected_end_at)}</strong></div></div>
+            <div className="client-project-card-metrics"><div><small>Capital invested</small><strong>{money(project.capital_invested)}</strong></div><div><small>Expected profit</small><strong>{project.expected_profit == null ? "To be confirmed" : money(project.expected_profit)}</strong></div><div><small>Expected end</small><strong>{date(project.expected_end_at)}</strong><ProjectCountdown endAt={project.expected_end_at} /></div></div>
             <div className="client-project-progress-row"><div><small>Cycle progress</small><strong>{progress}%</strong></div><div className="client-project-progress"><span style={{ width: `${progress}%` }} /></div></div>
             <button type="button" className="client-project-details-button" onClick={() => setSelected(project)}>View project details <ChevronRight size={17} /></button>
           </article>;
