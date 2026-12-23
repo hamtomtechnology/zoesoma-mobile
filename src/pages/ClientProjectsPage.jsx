@@ -1,0 +1,145 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  CalendarDays,
+  ChevronRight,
+  CircleDollarSign,
+  Clock3,
+  Leaf,
+  RefreshCw,
+  TrendingUp,
+  X,
+} from "lucide-react";
+import { getData } from "../services/api";
+import LoadingState from "../components/LoadingState";
+import { useAuthStore } from "../store/authStore";
+import DataPage from "./DataPage";
+
+const money = (value) =>
+  `USD ${Number(value || 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+const date = (value) =>
+  value
+    ? new Intl.DateTimeFormat(undefined, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(value))
+    : "Not scheduled";
+const readable = (value) =>
+  String(value || "")
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+function ProjectDetail({ project, onClose }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    getData(`/client-portal/batch-projects/${encodeURIComponent(project.assignment_id)}`)
+      .then((result) => active && setData(result))
+      .catch((requestError) => active && setError(requestError.message));
+    return () => {
+      active = false;
+    };
+  }, [project.assignment_id]);
+  const detail = data?.project || project;
+  const updates = Array.isArray(data?.updates) ? data.updates : [];
+  return (
+    <div className="client-project-detail-overlay" role="dialog" aria-modal="true">
+      <section className="client-project-detail-modal">
+        <header>
+          <div>
+            <span className="eyebrow">PROJECT DETAILS</span>
+            <h2>{readable(detail.project || "Project")}</h2>
+            <p>{detail.batch || "Assigned investment project"}</p>
+          </div>
+          <button type="button" className="icon-button icon-button--outlined" onClick={onClose} aria-label="Close project details">
+            <X size={18} />
+          </button>
+        </header>
+        {error && <div className="notice notice--error">{error}</div>}
+        <div className="client-project-detail-body">
+          <div className="client-project-detail-metrics">
+            <article><CircleDollarSign size={18} /><small>Capital invested</small><strong>{money(detail.capital_invested)}</strong></article>
+            <article><TrendingUp size={18} /><small>Expected profit / cycle</small><strong>{detail.expected_profit == null ? "To be confirmed" : money(detail.expected_profit)}</strong></article>
+            <article><CalendarDays size={18} /><small>Expected completion</small><strong>{date(detail.expected_end_at)}</strong></article>
+            <article><Clock3 size={18} /><small>Current stage</small><strong>{detail.current_stage || "Awaiting project start"}</strong></article>
+          </div>
+          <div className="client-project-detail-progress">
+            <div><span>Production cycle progress</span><strong>{Number(detail.progress_percentage || 0)}%</strong></div>
+            <div className="client-project-progress"><span style={{ width: `${Math.min(100, Number(detail.progress_percentage || 0))}%` }} /></div>
+            <small>Started {date(detail.started_at)} · End date {date(detail.expected_end_at)}</small>
+          </div>
+          <section className="client-project-timeline">
+            <div className="client-project-section-heading"><div><span className="eyebrow">VERIFIED UPDATES</span><h3>Project history</h3></div><span>{updates.length} update{updates.length === 1 ? "" : "s"}</span></div>
+            {updates.length ? updates.map((update, index) => (
+              <article key={update.id || `${update.update_date}-${index}`}>
+                <span className="client-project-timeline-dot">{index + 1}</span>
+                <div><small>{date(update.update_date)}</small><strong>{update.title || "Project update"}</strong><p>{update.description || "Verified project progress update."}</p></div>
+              </article>
+            )) : <p className="empty-copy">Verified Project Manager updates will appear here as the cycle progresses.</p>}
+          </section>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ClientProjectsContent() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [selected, setSelected] = useState(null);
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      setData(await getData("/client-portal/batch-project-dashboard"));
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!data && !error) return <LoadingState label="Loading your projects" />;
+  const projects = Array.isArray(data?.projects) ? data.projects : [];
+  const client = data?.client || {};
+  return (
+    <section className="page-stack client-projects-mobile">
+      <header className="client-projects-hero">
+        <div>
+          <span className="eyebrow">INVESTMENT PORTFOLIO</span>
+          <h1>My projects</h1>
+          <p>Track every assigned project, production cycle, expected profit and completion date in one place.</p>
+          {client.reference_code && <span className="client-project-reference">Client reference · {client.reference_code}</span>}
+        </div>
+        <button type="button" className="icon-button icon-button--outlined" onClick={load} aria-label="Refresh projects"><RefreshCw size={18} /></button>
+      </header>
+      {error && <div className="notice notice--error">{error}</div>}
+      <section className="client-projects-summary">
+        <article><span className="client-project-summary-icon"><Leaf size={18} /></span><div><small>Active projects</small><strong>{Number(data?.active_projects || 0)}</strong><span>Currently in progress</span></div></article>
+        <article><span className="client-project-summary-icon client-project-summary-icon--gold"><CircleDollarSign size={18} /></span><div><small>Total capital invested</small><strong>{money(data?.total_capital_invested)}</strong><span>Across your portfolio</span></div></article>
+        <article><span className="client-project-summary-icon client-project-summary-icon--green"><TrendingUp size={18} /></span><div><small>Completed projects</small><strong>{Number(data?.completed_projects || 0)}</strong><span>Finished cycles</span></div></article>
+      </section>
+      <div className="client-project-section-heading client-projects-list-heading"><div><span className="eyebrow">LIVE PORTFOLIO</span><h2>Assigned projects</h2><p>Financial terms remain tied to the original assignment.</p></div><span>{projects.length} project{projects.length === 1 ? "" : "s"}</span></div>
+      <section className="client-project-list">
+        {projects.length ? projects.map((project) => {
+          const progress = Math.min(100, Math.max(0, Number(project.progress_percentage || 0)));
+          return <article className="client-project-card" key={project.assignment_id || `${project.batch}-${project.project}`}>
+            <div className="client-project-card-top"><span className="client-project-sector"><Leaf size={16} /> {readable(project.project || "Project")}</span><span className={`client-project-status client-project-status--${String(project.status || "active").toLowerCase()}`}>{readable(project.status || "active")}</span></div>
+            <h3>{project.batch || "Assigned project"}</h3><p className="client-project-cycle">{project.current_stage || "Awaiting project start"}</p>
+            <div className="client-project-card-metrics"><div><small>Capital invested</small><strong>{money(project.capital_invested)}</strong></div><div><small>Expected profit</small><strong>{project.expected_profit == null ? "To be confirmed" : money(project.expected_profit)}</strong></div><div><small>Expected end</small><strong>{date(project.expected_end_at)}</strong></div></div>
+            <div className="client-project-progress-row"><div><small>Cycle progress</small><strong>{progress}%</strong></div><div className="client-project-progress"><span style={{ width: `${progress}%` }} /></div></div>
+            <button type="button" className="client-project-details-button" onClick={() => setSelected(project)}>View project details <ChevronRight size={17} /></button>
+          </article>;
+        }) : <div className="client-project-empty"><Leaf size={24} /><h3>No projects assigned yet</h3><p>Your approved projects will appear here once they are assigned by management.</p></div>}
+      </section>
+      {selected && <ProjectDetail project={selected} onClose={() => setSelected(null)} />}
+    </section>
+  );
+}
+
+export default function ClientProjectsPage() {
+  const { user } = useAuthStore();
+  if (user?.role !== "client") return <DataPage type="projects" />;
+  return <ClientProjectsContent />;
+}

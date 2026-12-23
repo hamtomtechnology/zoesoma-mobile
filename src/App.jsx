@@ -34,6 +34,7 @@ import ExtraLessonsPage from "./pages/StudentExtraLessonsPageV2";
 import AdminTeachersPage from "./pages/AdminTeachersPage";
 import AdminSubscriptionPage from "./pages/AdminSubscriptionPage";
 import ClientSubscriptionPage from "./pages/ClientSubscriptionPage";
+import ClientProjectsPage from "./pages/ClientProjectsPage";
 import { useAuthStore } from "./store/authStore";
 import { checkForPlayUpdate } from "./services/appUpdate";
 
@@ -58,7 +59,7 @@ function ProtectedRoutes() {
           path="register-member"
           element={<MemberRegistrationPage type="member" />}
         />
-        <Route path="projects" element={<DataPage type="projects" />} />
+        <Route path="projects" element={<ClientProjectsPage />} />
         <Route path="subscription" element={<ClientSubscriptionPage />} />
         <Route
           path="student-projects"
