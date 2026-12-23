@@ -1586,3 +1586,4 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .client-project-countdown.is-completed { color:#17627b; border-color:#c9dfe7; background:#eef7fa; }
 .client-project-countdown.is-completed .client-countdown-values b { color:#17627b; }
 .client-project-countdown.is-completed .client-countdown-values small, .client-project-countdown.is-completed em { color:#668e9a; }
+.client-project-detail-caption { display:grid; gap:6px; color:#76929a; font-size:.65rem; }

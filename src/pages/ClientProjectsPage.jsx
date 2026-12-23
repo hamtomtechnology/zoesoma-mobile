@@ -97,7 +97,7 @@ function ProjectDetail({ project, onClose }) {
           <div className="client-project-detail-progress">
             <div><span>Production cycle progress</span><strong>{Number(detail.progress_percentage || 0)}%</strong></div>
             <div className="client-project-progress"><span style={{ width: `${Math.min(100, Number(detail.progress_percentage || 0))}%` }} /></div>
-            <small>Started {date(detail.started_at)} · End date {date(detail.expected_end_at)} · <ProjectCountdown endAt={detail.expected_end_at} /></small>
+            <div className="client-project-detail-caption"><small>Started {date(detail.started_at)} · End date {date(detail.expected_end_at)}</small><ProjectCountdown endAt={detail.expected_end_at} /></div>
           </div>
           <section className="client-project-timeline">
             <div className="client-project-section-heading"><div><span className="eyebrow">VERIFIED UPDATES</span><h3>Project history</h3></div><span>{updates.length} update{updates.length === 1 ? "" : "s"}</span></div>
