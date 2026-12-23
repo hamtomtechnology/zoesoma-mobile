@@ -37,39 +37,12 @@ export const useAuthStore = create((set) => ({
   ready: false,
   loading: false,
   error: "",
-  enterStudentDemo: () =>
-    set({
-      user: {
-        id: "student-demo",
-        name: "Amara Moyo",
-        email: "student.preview@zoesoma.local",
-        role: "student",
-        status: "active",
-        client_code: "ZSC-STUDENT-DEMO",
-        student_level: "Form 2",
-        institution: "Zoe Soma Learning Centre",
-        demo: true,
-      },
-      ready: true,
-      loading: false,
-      error: "",
-    }),
-  enterTeacherDemo: () =>
-    set({
-      user: {
-        id: "teacher-demo",
-        name: "Tariro Moyo",
-        email: "teacher.preview@zoesoma.local",
-        role: "teacher",
-        status: "active",
-        demo: true,
-      },
-      ready: true,
-      loading: false,
-      error: "",
-    }),
   hydrate: async () => {
     const session = await getSession();
+    if (session.user?.demo) {
+      await clearSession();
+      return set({ user: null, ready: true });
+    }
     if (!session.token) return set({ ready: true });
     try {
       const response = await api.get("/user");

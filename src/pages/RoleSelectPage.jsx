@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "../store/authStore";
 
 const roles = [
   ["admin", "Admin"],
@@ -15,8 +14,6 @@ const roles = [
 
 export default function RoleSelectPage() {
   const navigate = useNavigate();
-  const enterStudentDemo = useAuthStore((state) => state.enterStudentDemo);
-  const enterTeacherDemo = useAuthStore((state) => state.enterTeacherDemo);
   const [selectedRole, setSelectedRole] = useState("");
   const selectedRoleDetails = roles.find(([key]) => key === selectedRole);
   const continueToLogin = () => {
@@ -27,14 +24,6 @@ export default function RoleSelectPage() {
           roleLabel: selectedRoleDetails[1],
         },
       });
-  };
-  const openStudentPreview = () => {
-    enterStudentDemo();
-    navigate("/", { replace: true });
-  };
-  const openTeacherPreview = () => {
-    enterTeacherDemo();
-    navigate("/", { replace: true });
   };
   return (
     <main className="role-select-page">
@@ -73,20 +62,6 @@ export default function RoleSelectPage() {
         >
           Continue <ArrowRight size={18} />
         </button>
-        {selectedRole === "student" && (
-          <button
-            type="button"
-            className="demo-access-button"
-            onClick={openStudentPreview}
-          >
-            Preview Student account
-          </button>
-        )}
-        {selectedRole === "teacher" && (
-          <button type="button" className="demo-access-button" onClick={openTeacherPreview}>
-            Preview Teacher account
-          </button>
-        )}
       </section>
     </main>
   );
