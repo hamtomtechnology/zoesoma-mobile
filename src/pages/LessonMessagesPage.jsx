@@ -1,0 +1,56 @@
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, CheckCheck, Circle, MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { getData, postData } from "../services/api";
+import LoadingState from "../components/LoadingState";
+import { useAuthStore } from "../store/authStore";
+
+const records = (value) => Array.isArray(value) ? value : Array.isArray(value?.data) ? value.data : [];
+const date = (value) => value ? new Intl.DateTimeFormat(undefined, { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value)) : "Not available";
+const lastSeen = (teacher) => teacher?.is_online ? "Online now" : teacher?.last_seen_at ? `Last seen ${date(teacher.last_seen_at)}` : "Last seen unavailable";
+
+export default function LessonMessagesPage() {
+  const user = useAuthStore((state) => state.user);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const teacherView = user?.role === "teacher";
+  const prefix = teacherView ? "/teacher" : "/student-portal";
+  const requestedId = useMemo(() => new URLSearchParams(location.search).get("request"), [location.search]);
+  const [conversations, setConversations] = useState([]);
+  const [selectedId, setSelectedId] = useState(requestedId || null);
+  const [conversation, setConversation] = useState(null);
+  const [body, setBody] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const loadConversations = async (quiet = false) => {
+    if (!quiet) setLoading(true);
+    try { setConversations(records(await getData(`${prefix}/conversations`))); setError(""); } catch (requestError) { setError(requestError.message); } finally { if (!quiet) setLoading(false); }
+  };
+  const openConversation = async (id) => {
+    setSelectedId(id); setError("");
+    try { setConversation(await getData(`${prefix}/conversations/${id}`)); } catch (requestError) { setError(requestError.message); }
+  };
+  useEffect(() => { void loadConversations(); }, [prefix]);
+  useEffect(() => { if (requestedId) void openConversation(requestedId); }, [requestedId]);
+  useEffect(() => {
+    const timer = window.setInterval(() => { void loadConversations(true); if (selectedId) void openConversation(selectedId); }, 15000);
+    return () => window.clearInterval(timer);
+  }, [selectedId, prefix]);
+  const send = async (event) => {
+    event.preventDefault(); if (!body.trim() || !selectedId) return;
+    setBusy(true); setError("");
+    try { await postData(`${prefix}/conversations/${selectedId}/messages`, { body: body.trim() }); setBody(""); await openConversation(selectedId); await loadConversations(true); } catch (requestError) { setError(requestError.message); } finally { setBusy(false); }
+  };
+  if (loading && !conversations.length) return <LoadingState label="Loading messages" />;
+  const active = conversation || conversations.find((item) => String(item.id) === String(selectedId));
+  const teacher = active?.teacher || {};
+  return <div className="page-stack lesson-messages-page">
+    <header className="page-heading"><div><p className="eyebrow">EXTRA LESSONS</p><h1>Messages</h1><p>Coordinate lesson arrangements through a secure request conversation.</p></div><button className="icon-button icon-button--outlined" onClick={() => navigate(-1)} aria-label="Go back"><ArrowLeft size={18} /></button></header>
+    {error && <div className="notice notice--error">{error}</div>}
+    <div className="lesson-messages-layout">
+      <section className="lesson-conversation-list"><div className="lesson-messages-section-heading"><div><span className="eyebrow">YOUR CONNECTIONS</span><h2>Lesson conversations</h2></div><MessageCircle size={20} /></div>{conversations.length ? conversations.map((item) => <button type="button" className={`lesson-conversation-item ${String(item.id) === String(selectedId) ? "is-active" : ""}`} key={item.id} onClick={() => openConversation(item.id)}><span className={`lesson-presence-dot ${item.teacher?.is_online ? "is-online" : ""}`} /><span><strong>{item.teacher?.full_name || "Teacher"}</strong><small>{item.subject || "Extra lesson request"}</small><em>{item.status}</em></span></button>) : <div className="lesson-message-empty"><MessageCircle size={23} /><strong>No conversations yet</strong><p>Send a lesson request to start a professional conversation.</p></div>}</section>
+      <section className="lesson-chat-panel">{active ? <><header className="lesson-chat-header"><div className="lesson-chat-avatar">{(teacher.full_name || "T").split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</div><div><h2>{teacher.full_name || "Teacher"}</h2><p><span className={`lesson-presence-dot ${teacher.is_online ? "is-online" : ""}`} /> {lastSeen(teacher)}</p></div><span className="lesson-chat-status">{active.status}</span></header><div className="lesson-chat-safety"><ShieldCheck size={15} /> Keep communication inside Zoe Soma. Never share precise addresses or payment details.</div><div className="lesson-chat-messages">{(active.messages || []).map((message) => <article className={`lesson-chat-bubble ${message.mine ? "is-mine" : ""} ${message.message_type === "lesson_request" ? "is-request" : ""}`} key={message.id}><div>{message.message_type === "lesson_request" && <small><CheckCheck size={13} /> PROFESSIONAL LESSON REQUEST</small>}<p>{message.body}</p><time>{date(message.created_at)}</time></div></article>)}</div><form className="lesson-chat-composer" onSubmit={send}><input value={body} onChange={(event) => setBody(event.target.value)} placeholder={active.status === "pending" && !teacherView ? "Messaging opens after the teacher accepts" : "Write a message..."} disabled={busy || (active.status === "pending" && !teacherView)} /><button className="primary-button" type="submit" disabled={busy || !body.trim() || (active.status === "pending" && !teacherView)}><Send size={17} /> Send</button></form></> : <div className="lesson-chat-placeholder"><MessageCircle size={30} /><h2>Select a conversation</h2><p>Choose a lesson request to view its labeled request and messages.</p></div>}</section>
+    </div>
+  </div>;
+}

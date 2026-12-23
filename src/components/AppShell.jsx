@@ -13,6 +13,7 @@ import {
   Layers3,
   LogOut,
   Menu,
+  MessageCircle,
   Network,
   Newspaper,
   PanelLeftClose,
@@ -83,6 +84,7 @@ const roleLinks = {
   student: [
     ["home", "Dashboard", Home],
     ["extra-lessons", "Extra Lessons", GraduationCap],
+    ["messages", "Messages", MessageCircle],
     ["student-projects", "My Projects", Layers3],
     ["student-cycles", "Production Cycles", CalendarClock],
     ["student-finance", "Profit & Tuition", WalletCards],
@@ -95,6 +97,7 @@ const roleLinks = {
     ["teacher-dashboard", "Dashboard", Home],
     ["teacher-profile", "My Profile", UserRound],
     ["teacher-requests", "Student Requests", ClipboardCheck],
+    ["teacher-messages", "Messages", MessageCircle],
     ["teacher-reviews", "Ratings & Reviews", Star],
     ["notifications", "Notifications", Bell],
     ["account", "Settings", Settings2],
