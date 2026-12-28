@@ -32,6 +32,27 @@ const readable = (value) =>
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+// Older client accounts store projects in client_projects while newer
+// assignments use the batch-project tables. Normalize the legacy shape so both
+// sources can be shown in the same mobile portfolio.
+const normalizeLegacyProject = (project) => ({
+  assignment_id: `legacy-${project.id}`,
+  source: "legacy",
+  legacy_project_id: project.id,
+  batch: project.package_name || readable(project.sector) || "Assigned project",
+  project: project.sector || "project",
+  capital_invested: project.investment_amount,
+  expected_profit: project.expected_profit,
+  package_name: project.package_name,
+  capacity_summary: project.capacity_scale,
+  lock_period_days: project.lock_period_days,
+  status: project.status,
+  started_at: project.start_date,
+  expected_end_at: project.expected_maturity_date,
+  current_stage: project.current_stage,
+  progress_percentage: project.progress_percentage,
+});
+
 function countdownParts(endAt, now = Date.now()) {
   if (!endAt) return null;
   const remaining = new Date(endAt).getTime() - now;
@@ -64,14 +85,19 @@ function ProjectDetail({ project, onClose }) {
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    getData(`/client-portal/batch-projects/${encodeURIComponent(project.assignment_id)}`)
+    const endpoint = project.source === "legacy"
+      ? `/client-portal/projects/${encodeURIComponent(project.legacy_project_id)}`
+      : `/client-portal/batch-projects/${encodeURIComponent(project.assignment_id)}`;
+    getData(endpoint)
       .then((result) => active && setData(result))
       .catch((requestError) => active && setError(requestError.message));
     return () => {
       active = false;
     };
   }, [project.assignment_id]);
-  const detail = data?.project || project;
+  const detail = data?.project
+    ? (project.source === "legacy" ? normalizeLegacyProject(data.project) : data.project)
+    : project;
   const updates = Array.isArray(data?.updates) ? data.updates : [];
   return (
     <div className="client-project-detail-overlay" role="dialog" aria-modal="true">
@@ -121,7 +147,50 @@ function ClientProjectsContent() {
   const load = useCallback(async () => {
     setError("");
     try {
-      setData(await getData("/client-portal/batch-project-dashboard"));
+      const [batchResult, legacyResult] = await Promise.allSettled([
+        getData("/client-portal/batch-project-dashboard"),
+        getData("/client-portal/dashboard"),
+      ]);
+      const batch = batchResult.status === "fulfilled" ? batchResult.value : null;
+      const legacy = legacyResult.status === "fulfilled" ? legacyResult.value : null;
+      if (!batch && !legacy) {
+        throw batchResult.reason || legacyResult.reason || new Error("Unable to load your projects.");
+      }
+
+      const batchProjects = Array.isArray(batch?.projects) ? batch.projects : [];
+      const legacyProjects = Array.isArray(legacy?.projects)
+        ? legacy.projects.map(normalizeLegacyProject)
+        : [];
+      const batchKeys = new Set(batchProjects.map((item) =>
+        `${String(item.project || "").toLowerCase()}|${String(item.batch || "").toLowerCase()}`
+      ));
+      const projects = [
+        ...batchProjects,
+        ...legacyProjects.filter((item) => !batchKeys.has(
+          `${String(item.project || "").toLowerCase()}|${String(item.batch || "").toLowerCase()}`
+        )),
+      ];
+      const totalCapital = projects.reduce(
+        (total, item) => total + Number(item.capital_invested || 0),
+        0
+      );
+      const activeProjects = projects.filter((item) =>
+        String(item.status || "").toLowerCase() === "active"
+      ).length;
+      const completedProjects = projects.filter((item) =>
+        ["completed", "matured"].includes(String(item.status || "").toLowerCase())
+      ).length;
+      setData({
+        ...(batch || {}),
+        client: batch?.client || (legacy?.client ? {
+          name: legacy.client.full_name,
+          reference_code: legacy.client.client_code,
+        } : {}),
+        projects,
+        active_projects: activeProjects,
+        total_capital_invested: totalCapital,
+        completed_projects: completedProjects,
+      });
     } catch (requestError) {
       setError(requestError.message);
     }
