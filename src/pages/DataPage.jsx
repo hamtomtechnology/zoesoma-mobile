@@ -762,6 +762,11 @@ export default function DataPage({ type }) {
           <RefreshCw size={18} />
         </button>
       </header>
+      {type === "notifications" && user?.role === "client" && user.subscription_restricted && (
+        <div className="notice notice--error" role="alert">
+          <strong>Subscription access required.</strong> {user.subscription_message || "Please make a renewal payment to restore access to your account."}
+        </div>
+      )}
       {error && <div className="notice notice--error">{error}</div>}
       {!data && !error ? (
         <LoadingState />

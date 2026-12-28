@@ -40,6 +40,8 @@ import { useAuthStore } from "./store/authStore";
 import { checkForPlayUpdate } from "./services/appUpdate";
 
 function ProtectedRoutes() {
+  const { user } = useAuthStore();
+  const restrictedClient = user?.role === "client" && user.subscription_restricted;
   return (
     <Routes>
       <Route element={<AppShell />}>
@@ -60,7 +62,10 @@ function ProtectedRoutes() {
           path="register-member"
           element={<MemberRegistrationPage type="member" />}
         />
-        <Route path="projects" element={<ClientProjectsPage />} />
+        <Route
+          path="projects"
+          element={restrictedClient ? <Navigate to="/notifications" replace /> : <ClientProjectsPage />}
+        />
         <Route path="subscription" element={<ClientSubscriptionPage />} />
         <Route
           path="student-projects"
@@ -171,6 +176,9 @@ function ProtectedRoutes() {
 
 function ProtectedHome() {
   const { user } = useAuthStore();
+  if (user?.role === "client" && user.subscription_restricted) {
+    return <Navigate to="/notifications" replace />;
+  }
   if (user?.role === "teacher") return <Navigate to="/teacher-dashboard" replace />;
   return <DashboardPage />;
 }

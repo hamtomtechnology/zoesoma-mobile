@@ -79,6 +79,7 @@ const roleLinks = {
     ["home", "Home", Home],
     ["projects", "Projects", Layers3],
     ["subscription", "Subscription & Receipts", CreditCard],
+    ["notifications", "Notifications", Bell],
     ["account", "Account", UserRound],
   ],
   student: [
