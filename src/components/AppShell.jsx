@@ -34,6 +34,7 @@ import { getData } from "../services/api";
 
 const adminLinks = [
   ["home", "Dashboard", Home],
+  ["connect", "ZoeSoma Connect", MessageCircle],
   ["admin-members", "All Members", UsersRound],
   ["admin-member-applications", "Member Applications", ClipboardCheck],
   ["admin-rank-management", "Rank Management", WalletCards],
@@ -62,6 +63,7 @@ const adminLinks = [
 const roleLinks = {
   network_user: [
     ["home", "Dashboard", Home],
+    ["connect", "Connect", MessageCircle],
     ["register-client", "Register Client", UserPlus],
     ["clients", "My Clients", UsersRound],
     ["earnings", "My Earnings", WalletCards],
@@ -77,6 +79,7 @@ const roleLinks = {
   ],
   client: [
     ["home", "Home", Home],
+    ["connect", "Connect", MessageCircle],
     ["projects", "Projects", Layers3],
     ["subscription", "Subscription & Receipts", CreditCard],
     ["notifications", "Notifications", Bell],
@@ -84,6 +87,7 @@ const roleLinks = {
   ],
   student: [
     ["home", "Dashboard", Home],
+    ["connect", "Connect", MessageCircle],
     ["extra-lessons", "Extra Lessons", GraduationCap],
     ["messages", "Messages", MessageCircle],
     ["student-projects", "My Projects", Layers3],
@@ -96,6 +100,7 @@ const roleLinks = {
   ],
   teacher: [
     ["teacher-dashboard", "Dashboard", Home],
+    ["connect", "Connect", MessageCircle],
     ["teacher-profile", "My Profile", UserRound],
     ["teacher-requests", "Student Requests", ClipboardCheck],
     ["teacher-messages", "Messages", MessageCircle],
@@ -105,16 +110,19 @@ const roleLinks = {
   ],
   shop_operator: [
     ["home", "Home", Home],
+    ["connect", "Connect", MessageCircle],
     ["shop", "Shop", ShoppingBag],
     ["account", "Account", UserRound],
   ],
   franchise_manager: [
     ["home", "Home", Home],
+    ["connect", "Connect", MessageCircle],
     ["shop", "Shop", ShoppingBag],
     ["account", "Account", UserRound],
   ],
   news_admin: [
     ["home", "Home", Home],
+    ["connect", "Connect", MessageCircle],
     ["admin-news", "News", Newspaper],
     ["account", "Account", UserRound],
   ],

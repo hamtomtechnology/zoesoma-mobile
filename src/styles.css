@@ -1639,3 +1639,41 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 @media (max-width:680px) { .lesson-messages-layout { grid-template-columns:1fr; min-height:0; }.lesson-conversation-list { max-height:none; }.lesson-chat-panel { min-height:560px; }.lesson-chat-messages { min-height:330px; }.lesson-chat-composer { padding-bottom:max(12px,env(safe-area-inset-bottom)); }.lesson-chat-composer .primary-button { flex:0 0 auto; } }
 .lesson-chat-back { display:none; width:34px; height:34px; place-items:center; padding:0; border:1px solid #cfe4e8; border-radius:10px; color:#176d83; background:#f7fcfc; }
 @media (max-width:680px) { .lesson-messages-layout.has-active-conversation .lesson-conversation-list { display:none; }.lesson-messages-layout.has-active-conversation .lesson-chat-panel { position:fixed; inset:0; z-index:1000; display:flex; width:100%; height:100dvh; min-height:100dvh; border:0; border-radius:0; }.lesson-messages-layout.has-active-conversation .lesson-chat-back { display:grid; }.lesson-messages-layout.has-active-conversation .lesson-chat-header { padding:12px; }.lesson-messages-layout.has-active-conversation .lesson-chat-avatar { width:37px; height:37px; }.lesson-messages-layout.has-active-conversation .lesson-chat-messages { min-height:0; } }
+/* ZoeSoma Connect is independent from Extra Lessons and Student records. */
+.connect-page { display:grid; grid-template-columns:minmax(260px,360px) minmax(0,1fr); min-height:calc(100dvh - 150px); overflow:hidden; border:1px solid #d7e8ec; border-radius:20px; background:#fff; }
+.connect-community-panel { border-right:1px solid #dcebed; background:#fbfefe; }
+.connect-page-heading { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:24px 20px 18px; color:#186278; }
+.connect-page-heading h1 { margin:0; font-size:1.65rem; }
+.connect-page-heading .eyebrow { margin-bottom:7px; }
+.connect-search { display:flex; align-items:center; gap:9px; margin:0 15px 14px; padding:0 12px; color:#7a98a1; border:1px solid #d7e8ec; border-radius:11px; background:#fff; }
+.connect-search input { width:100%; padding:11px 0; color:#123a50; border:0; outline:0; background:transparent; font-size:.8rem; }
+.connect-community-list { display:grid; }
+.connect-community-row { display:flex; align-items:center; gap:11px; width:100%; padding:14px 16px; color:#27576a; border:0; border-bottom:1px solid #edf4f5; background:transparent; text-align:left; cursor:pointer; }
+.connect-community-row:hover,.connect-community-row.is-active { background:#eaf7f8; }
+.connect-community-row > span:nth-child(2) { display:grid; min-width:0; gap:4px; }
+.connect-community-row strong { overflow:hidden; font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
+.connect-community-row small { overflow:hidden; color:#78939d; font-size:.7rem; text-overflow:ellipsis; white-space:nowrap; }
+.connect-community-row > b { display:grid; place-items:center; min-width:21px; height:21px; margin-left:auto; padding:0 5px; color:#fff; border-radius:99px; background:#d64f4f; font-size:.65rem; }
+.connect-avatar,.connect-message-avatar { display:inline-grid; flex:0 0 auto; place-items:center; color:#fff; border-radius:50%; background:linear-gradient(145deg,#51adc7,#186278); }
+.connect-avatar { width:38px; height:38px; }
+.connect-conversation { display:grid; min-width:0; grid-template-rows:auto 1fr; background:#f8fbfc; }
+.connect-placeholder { display:grid; place-content:center; justify-items:center; align-content:center; gap:8px; min-height:420px; padding:28px; color:#7b98a2; text-align:center; }
+.connect-placeholder h2 { margin:7px 0 0; color:#214f62; }
+.connect-placeholder p { max-width:300px; font-size:.82rem; line-height:1.5; }
+.connect-conversation-header { display:flex; align-items:center; gap:11px; padding:14px 17px; color:#184b60; border-bottom:1px solid #dcebed; background:#fff; }
+.connect-conversation-header > div { display:grid; gap:3px; }
+.connect-conversation-header small { color:#78939d; font-size:.7rem; }
+.connect-back { display:none; }
+.connect-message-list { overflow:auto; padding:19px; }
+.connect-message-row { display:flex; align-items:flex-start; gap:9px; max-width:760px; margin-bottom:14px; }
+.connect-message-avatar { width:28px; height:28px; font-size:.58rem; }
+.connect-message-row > div { min-width:0; padding:9px 12px; border:1px solid #dcebed; border-radius:4px 13px 13px 13px; background:#fff; }
+.connect-message-row header { display:flex; align-items:baseline; gap:10px; }
+.connect-message-row header strong { color:#186278; font-size:.72rem; }
+.connect-message-row time { color:#9aafb6; font-size:.62rem; }
+.connect-message-row p { margin:5px 0 0; color:#315f70; font-size:.83rem; line-height:1.45; white-space:pre-wrap; }
+.connect-composer { display:flex; align-items:flex-end; gap:9px; padding:12px 14px; border-top:1px solid #dcebed; background:#fff; }
+.connect-composer textarea { flex:1; min-height:43px; max-height:130px; padding:12px 13px; resize:vertical; color:#123a50; border:1px solid #c8dce1; border-radius:12px; outline:0; background:#f8fbfc; font-size:.83rem; }
+.connect-composer .primary-button { min-width:45px; min-height:43px; padding:0 13px; border-radius:12px; }
+.connect-empty { margin:25px 16px; color:#79949d; font-size:.8rem; text-align:center; }
+@media (max-width:760px) { .connect-page { display:block; min-height:calc(100dvh - 158px); margin:-8px -4px 0; border:0; border-radius:0; } .connect-community-panel { min-height:65dvh; border-right:0; } .connect-conversation { position:fixed; z-index:50; inset:66px 0 65px; display:none; } .connect-conversation.is-visible { display:grid; } .connect-back { display:inline-grid; } .connect-message-list { padding:15px 12px; } .connect-page-heading { padding-top:18px; } }
