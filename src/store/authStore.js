@@ -116,11 +116,11 @@ export const useAuthStore = create((set) => ({
       throw error;
     }
   },
-  activate: async (email, setupToken, password) => {
+  activate: async (identifier, setupToken, password) => {
     set({ loading: true, error: "" });
     try {
       const response = await api.post("/activation/password", {
-        email,
+        identifier,
         setup_token: setupToken,
         password,
         password_confirmation: password,
