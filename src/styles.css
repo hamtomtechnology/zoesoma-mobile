@@ -1760,7 +1760,10 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-composer { align-items:center; gap:8px; padding:10px 14px; border-top:1px solid #dcebed; background:rgba(255,255,255,.96); }
 .connect-composer .connect-tool-button:first-of-type { order:1; }
 .connect-composer .connect-emoji-button { order:2; }
-.connect-composer textarea { order:3; min-height:44px; height:44px; padding:12px 14px; resize:none; border-radius:24px; background:#f7fafb; }
+.connect-composer textarea { order:3; min-height:44px; height:44px; padding:12px 14px; resize:none; overflow-y:auto; scrollbar-width:none; border-radius:24px; background:#f7fafb; }
+.connect-composer textarea:focus { scrollbar-width:thin; }
+.connect-composer textarea::-webkit-scrollbar { width:0; }
+.connect-composer textarea:focus::-webkit-scrollbar { width:7px; }
 .connect-composer .connect-tool-button:nth-of-type(2) { order:4; }
 .connect-composer .primary-button { order:5; }
 .connect-composer:has(textarea:placeholder-shown) .primary-button { display:none; }
