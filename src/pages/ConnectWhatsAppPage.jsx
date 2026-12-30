@@ -40,6 +40,10 @@ const icon = (slug) => {
 };
 const displayName = (item) =>
   item?.slug === "teachers" ? "ZoeSoma World" : item?.name;
+const isAdminSender = (role) =>
+  ["admin", "administrator", "managing_director", "project_manager"].includes(
+    String(role || "").toLowerCase()
+  );
 const initials = (value = "") =>
   value
     .split(/\s+/)
@@ -353,6 +357,9 @@ export default function ConnectWhatsAppPage() {
                             ? "You"
                             : message.sender?.name || "Zoe Soma user"}
                         </strong>
+                        {isAdminSender(message.sender?.role) && (
+                          <span className="connect-admin-badge">Admin</span>
+                        )}
                         <time>
                           {message.created_at
                             ? new Date(message.created_at).toLocaleTimeString(
