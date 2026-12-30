@@ -202,6 +202,32 @@ export default function ConnectWhatsAppPage() {
     document.addEventListener("pointerdown", closeFloatingMessageControls);
     return () => document.removeEventListener("pointerdown", closeFloatingMessageControls);
   }, []);
+  useEffect(() => {
+    if (!selected?.slug) return undefined;
+    let stopped = false;
+    let loadingMessages = false;
+    const refreshMessages = async () => {
+      if (stopped || loadingMessages || document.visibilityState !== "visible") return;
+      loadingMessages = true;
+      try {
+        const response = await getData(
+          `/connect/communities/${encodeURIComponent(selected.slug)}/messages?per_page=100`
+        );
+        if (!stopped) setMessages(rows(response));
+      } catch {
+        // Keep the current conversation visible during temporary network loss.
+      } finally {
+        loadingMessages = false;
+      }
+    };
+    const interval = window.setInterval(refreshMessages, 3000);
+    document.addEventListener("visibilitychange", refreshMessages);
+    return () => {
+      stopped = true;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshMessages);
+    };
+  }, [selected?.slug]);
   if (loading) return <LoadingState label="Opening ZoeSoma Connect…" />;
   return (
     <div
