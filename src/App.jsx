@@ -34,6 +34,7 @@ import ExtraLessonsPage from "./pages/StudentExtraLessonsPageV2";
 import LessonMessagesPage from "./pages/LessonMessagesPage";
 import ConnectPage from "./pages/ConnectPage";
 import ConnectEnhancedPage from "./pages/ConnectEnhancedPage";
+import ConnectWhatsAppPage from "./pages/ConnectWhatsAppPage";
 import AdminSupportPage from "./pages/AdminSupportPage";
 import AdminSupportEnhancedPage from "./pages/AdminSupportEnhancedPage";
 import AdminTeachersPage from "./pages/AdminTeachersPage";
@@ -103,7 +104,7 @@ function ProtectedRoutes() {
         <Route path="extra-lessons" element={<ExtraLessonsPage />} />
         <Route path="messages" element={<LessonMessagesPage />} />
         <Route path="teacher-messages" element={<LessonMessagesPage />} />
-        <Route path="connect" element={<ConnectEnhancedPage />} />
+        <Route path="connect" element={<ConnectWhatsAppPage />} />
         <Route path="admin-support" element={<AdminSupportEnhancedPage />} />
         <Route
           path="notifications"
