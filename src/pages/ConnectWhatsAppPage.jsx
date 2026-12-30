@@ -48,6 +48,18 @@ const initials = (value = "") =>
     .map((part) => part[0])
     .join("")
     .toUpperCase() || "ZS";
+const groupedReactions = (message, currentUserId) => {
+  const grouped = new Map();
+  (Array.isArray(message?.reactions) ? message.reactions : []).forEach((reaction) => {
+    const emoji = typeof reaction === "string" ? reaction : reaction?.emoji;
+    if (!emoji) return;
+    const item = grouped.get(emoji) || { emoji, count: 0, mine: false };
+    item.count += Number(reaction?.count ?? 1);
+    item.mine ||= Boolean(reaction?.reacted_by_me) || reaction?.user_id === currentUserId;
+    grouped.set(emoji, item);
+  });
+  return [...grouped.values()];
+};
 
 export default function ConnectWhatsAppPage() {
   const user = useAuthStore((state) => state.user);
@@ -157,6 +169,14 @@ export default function ConnectWhatsAppPage() {
   const react = async (message, emoji) => {
     try {
       await postData(`/connect/messages/${message.id}/reactions`, { emoji });
+      try {
+        const refreshed = await getData(
+          `/connect/communities/${encodeURIComponent(selected.slug)}/messages?per_page=100`
+        );
+        setMessages(rows(refreshed));
+      } catch {
+        // Keep the successful reaction; the next conversation refresh will sync the totals.
+      }
       setReactionId(null);
     } catch (exception) {
       setError(exception.message || "Reaction could not be saved.");
@@ -362,6 +382,22 @@ export default function ConnectWhatsAppPage() {
                         </small>
                       )}
                       <p>{message.body || "This message has been removed."}</p>
+                      {groupedReactions(message, user?.id).length > 0 && (
+                        <div className="connect-message-reactions" aria-label="Message reactions">
+                          {groupedReactions(message, user?.id).map((reaction) => (
+                            <button
+                              type="button"
+                              key={reaction.emoji}
+                              className={reaction.mine ? "is-mine" : ""}
+                              onClick={() => react(message, reaction.emoji)}
+                              aria-label={`${reaction.emoji}, ${reaction.count} reaction${reaction.count === 1 ? "" : "s"}`}
+                            >
+                              <span>{reaction.emoji}</span>
+                              {reaction.count > 1 && <small>{reaction.count}</small>}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       {menuId === message.id && (
                         <div className="connect-message-menu">
                           <button
