@@ -168,6 +168,16 @@ export default function ConnectWhatsAppPage() {
   useEffect(() => {
     void load();
   }, []);
+  useEffect(() => {
+    const closeFloatingMessageControls = (event) => {
+      if (event.target.closest(".connect-reaction-picker, .connect-message-react-trigger, .connect-message-more, .connect-message-menu")) return;
+      setReactionId(null);
+      setMoreReactionId(null);
+      setMenuId(null);
+    };
+    document.addEventListener("pointerdown", closeFloatingMessageControls);
+    return () => document.removeEventListener("pointerdown", closeFloatingMessageControls);
+  }, []);
   if (loading) return <LoadingState label="Opening ZoeSoma Connect…" />;
   return (
     <div
