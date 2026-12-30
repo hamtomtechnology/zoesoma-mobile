@@ -1728,7 +1728,7 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-reaction-picker { position:absolute !important; display:flex !important; width:max-content; height:30px; }
 .connect-reaction-picker::after { display:none !important; }
 .connect-message-row:has(.connect-reaction-picker) { z-index:25; }
-.connect-reaction-picker { top:auto; bottom:calc(100% + 3px); z-index:30; }
+.connect-reaction-picker { top:auto; bottom:calc(100% + 0px); z-index:30; }
 .connect-message-row p { color:#000 !important; }
 .connect-composer textarea { color:#000 !important; }
 .connect-message-more { display:grid; place-items:center; width:25px; height:25px; margin-left:auto; padding:0; color:#6d8992; border:0; border-radius:50%; background:transparent; cursor:pointer; font-size:0; }
