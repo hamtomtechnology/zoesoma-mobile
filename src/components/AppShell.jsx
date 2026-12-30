@@ -35,6 +35,7 @@ import { getData } from "../services/api";
 const adminLinks = [
   ["home", "Dashboard", Home],
   ["connect", "ZoeSoma Connect", MessageCircle],
+  ["admin-support", "Admin Messages", MessageCircle],
   ["admin-members", "All Members", UsersRound],
   ["admin-member-applications", "Member Applications", ClipboardCheck],
   ["admin-rank-management", "Rank Management", WalletCards],
@@ -64,6 +65,7 @@ const roleLinks = {
   network_user: [
     ["home", "Dashboard", Home],
     ["connect", "Connect", MessageCircle],
+    ["admin-support", "Message Admin", MessageCircle],
     ["register-client", "Register Client", UserPlus],
     ["clients", "My Clients", UsersRound],
     ["earnings", "My Earnings", WalletCards],
@@ -80,6 +82,7 @@ const roleLinks = {
   client: [
     ["home", "Home", Home],
     ["connect", "Connect", MessageCircle],
+    ["admin-support", "Message Admin", MessageCircle],
     ["projects", "Projects", Layers3],
     ["subscription", "Subscription & Receipts", CreditCard],
     ["notifications", "Notifications", Bell],
@@ -88,6 +91,7 @@ const roleLinks = {
   student: [
     ["home", "Dashboard", Home],
     ["connect", "Connect", MessageCircle],
+    ["admin-support", "Message Admin", MessageCircle],
     ["extra-lessons", "Extra Lessons", GraduationCap],
     ["messages", "Messages", MessageCircle],
     ["student-projects", "My Projects", Layers3],

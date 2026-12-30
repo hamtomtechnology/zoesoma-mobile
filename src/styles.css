@@ -1784,3 +1784,26 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-message-list > * { position:relative; z-index:1; }
 .connect-conversation-header { border-top:3px solid transparent; border-image:linear-gradient(90deg,#51adc7,#6b48a9,#d88939) 1; }
 .connect-page { overflow:hidden; }
+.admin-support-page { min-height:calc(100dvh - 120px); padding:18px; }
+.admin-support-page .page-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
+.admin-support-layout { display:grid; grid-template-columns:minmax(240px,320px) minmax(0,1fr); min-height:560px; overflow:hidden; border:1px solid #d7e8ec; border-radius:20px; background:#f8fbfc; box-shadow:0 12px 28px rgba(22,91,111,.08); }
+.admin-support-threads { overflow:auto; padding:10px; border-right:1px solid #dcebed; background:#fff; }
+.admin-support-thread { display:flex; align-items:center; gap:10px; width:100%; padding:12px; border:0; border-radius:12px; background:transparent; text-align:left; cursor:pointer; }
+.admin-support-thread:hover,.admin-support-thread.is-active { background:#eaf7f8; }
+.admin-support-thread > span:last-child { display:grid; min-width:0; gap:3px; }
+.admin-support-thread strong { overflow:hidden; color:#164f67; font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
+.admin-support-thread small { color:#78939d; font-size:.68rem; text-transform:capitalize; }
+.admin-support-thread em { overflow:hidden; color:#6d8f9d; font-size:.7rem; font-style:normal; text-overflow:ellipsis; white-space:nowrap; }
+.admin-support-avatar { display:grid; flex:0 0 auto; place-items:center; width:38px; height:38px; color:#fff; border-radius:50%; background:linear-gradient(145deg,#51adc7,#186278); }
+.admin-support-chat { display:grid; min-width:0; grid-template-rows:auto minmax(0,1fr) auto; background:linear-gradient(180deg,#f8fcfd,#f3f6fb); }
+.admin-support-chat-header { display:grid; gap:3px; padding:16px 20px; border-bottom:1px solid #dcebed; background:#fff; }
+.admin-support-chat-header strong { color:#164f67; }
+.admin-support-chat-header small { color:#78939d; text-transform:capitalize; }
+.admin-support-messages { overflow:auto; padding:20px; }
+.admin-support-message { width:fit-content; max-width:min(75%,560px); margin:0 0 12px; padding:10px 13px; border:1px solid #dcebed; border-radius:4px 14px 14px 14px; background:#fff; box-shadow:0 5px 14px rgba(28,86,106,.06); }
+.admin-support-message.is-mine { margin-left:auto; border-radius:14px 4px 14px 14px; border-color:#b9e3dc; background:#e4f6f3; }
+.admin-support-message p { margin:0; color:#315f70; white-space:pre-wrap; }
+.admin-support-message time { display:block; margin-top:5px; color:#9aafb6; font-size:.62rem; }
+.admin-support-composer { display:flex; align-items:center; gap:9px; padding:12px 14px; border-top:1px solid #dcebed; background:#fff; }
+.admin-support-composer textarea { flex:1; min-height:44px; padding:12px 14px; resize:none; border:1px solid #c8dce1; border-radius:22px; outline:0; background:#f8fbfc; }
+@media (max-width:760px) { .admin-support-page { min-height:100dvh; padding:0; } .admin-support-layout { min-height:calc(100dvh - 120px); border:0; border-radius:0; } .admin-support-page .page-heading { padding:20px 16px; } .admin-support-layout { grid-template-columns:1fr; } .admin-support-chat { min-height:520px; } }

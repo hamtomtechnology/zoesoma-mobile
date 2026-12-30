@@ -33,6 +33,7 @@ import TeacherPortalPage from "./pages/TeacherPortalPage";
 import ExtraLessonsPage from "./pages/StudentExtraLessonsPageV2";
 import LessonMessagesPage from "./pages/LessonMessagesPage";
 import ConnectPage from "./pages/ConnectPage";
+import AdminSupportPage from "./pages/AdminSupportPage";
 import AdminTeachersPage from "./pages/AdminTeachersPage";
 import AdminSubscriptionPage from "./pages/AdminSubscriptionPage";
 import ClientSubscriptionPage from "./pages/ClientSubscriptionPage";
@@ -101,6 +102,7 @@ function ProtectedRoutes() {
         <Route path="messages" element={<LessonMessagesPage />} />
         <Route path="teacher-messages" element={<LessonMessagesPage />} />
         <Route path="connect" element={<ConnectPage />} />
+        <Route path="admin-support" element={<AdminSupportPage />} />
         <Route
           path="notifications"
           element={<DataPage type="notifications" />}
