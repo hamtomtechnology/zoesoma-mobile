@@ -1698,8 +1698,7 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-message-row.is-mine > div { border-radius: 13px 4px 13px 13px; background: #e4f6f3; border-color: #b9e3dc; }
 .connect-message-row.is-mine .connect-message-avatar { background: linear-gradient(145deg, #db9e4e, #bd661c); }
 .connect-message-row > div { position:relative; }
-.connect-message-row > div::after { position:absolute; top:7px; right:9px; color:#7d9aa3; content:"⌄"; font-size:1.2rem; line-height:1; opacity:0; transition:opacity .15s; }
-.connect-message-row:hover > div::after,.connect-message-row:focus-within > div::after { opacity:1; }
+.connect-message-row > div::after { display:none; }
 .connect-message-actions { position:absolute; z-index:3; top:-37px; right:5px; display:flex; flex-wrap:wrap; gap:3px; max-width:280px; padding:5px; opacity:0; pointer-events:none; border:1px solid #d7e8ec; border-radius:18px; background:#fff; box-shadow:0 8px 20px rgba(18,58,80,.18); transition:opacity .15s,transform .15s; transform:translateY(4px); }
 .connect-message-row:hover .connect-message-actions,.connect-message-row:focus-within .connect-message-actions { opacity:1; pointer-events:auto; transform:translateY(0); }
 .connect-message-actions button { display:grid; place-items:center; min-width:25px; min-height:25px; padding:3px 5px; color:#486f7d; border:0; border-radius:9px; background:#f2f8f9; cursor:pointer; font-size:.75rem; }
@@ -1707,8 +1706,8 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-quoted { display:block; margin-top:5px; padding:5px 7px; color:#567f8b; border-left:3px solid #d88939; background:#f1f8f9; font-size:.68rem; }
 .connect-message-row { position:relative; }
 .connect-message-row > div { padding-right:30px; }
-.connect-message-react-trigger { position:absolute; z-index:4; left:34px; bottom:-12px; display:grid; place-items:center; width:28px; height:28px; color:#607b84; border:1px solid #dcebed; border-radius:50%; background:#fff; box-shadow:0 4px 12px rgba(18,58,80,.16); cursor:pointer; font-size:.95rem; }
-.connect-message-row.is-mine .connect-message-react-trigger { right:34px; left:auto; }
+.connect-message-react-trigger { position:absolute; z-index:4; left:8px; bottom:-11px; display:grid; place-items:center; width:28px; height:28px; color:#607b84; border:1px solid #dcebed; border-radius:50%; background:#fff; box-shadow:0 4px 12px rgba(18,58,80,.16); cursor:pointer; font-size:.95rem; }
+.connect-message-row.is-mine .connect-message-react-trigger { right:8px; left:auto; }
 .connect-message-react-trigger:hover { color:#186278; transform:scale(1.08); }
 .connect-reaction-picker { position:absolute; z-index:6; left:12px; bottom:-48px; display:flex; gap:3px; padding:5px 7px; border:1px solid #d7e8ec; border-radius:18px; background:#fff; box-shadow:0 8px 20px rgba(18,58,80,.2); }
 .connect-reaction-picker button { display:grid; place-items:center; width:28px; height:28px; border:0; border-radius:50%; background:#f2f8f9; cursor:pointer; font-size:1rem; }
