@@ -105,6 +105,7 @@ const roleLinks = {
   teacher: [
     ["teacher-dashboard", "Dashboard", Home],
     ["connect", "Connect", MessageCircle],
+    ["admin-support", "Message Admin", MessageCircle],
     ["teacher-profile", "My Profile", UserRound],
     ["teacher-requests", "Student Requests", ClipboardCheck],
     ["teacher-messages", "Messages", MessageCircle],
@@ -115,18 +116,21 @@ const roleLinks = {
   shop_operator: [
     ["home", "Home", Home],
     ["connect", "Connect", MessageCircle],
+    ["admin-support", "Message Admin", MessageCircle],
     ["shop", "Shop", ShoppingBag],
     ["account", "Account", UserRound],
   ],
   franchise_manager: [
     ["home", "Home", Home],
     ["connect", "Connect", MessageCircle],
+    ["admin-support", "Message Admin", MessageCircle],
     ["shop", "Shop", ShoppingBag],
     ["account", "Account", UserRound],
   ],
   news_admin: [
     ["home", "Home", Home],
     ["connect", "Connect", MessageCircle],
+    ["admin-support", "Message Admin", MessageCircle],
     ["admin-news", "News", Newspaper],
     ["account", "Account", UserRound],
   ],
