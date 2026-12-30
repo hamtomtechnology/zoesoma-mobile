@@ -1724,6 +1724,11 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-reaction-picker button { flex:0 0 21px; width:21px; height:22px; font-size:.88rem; }
 .connect-reaction-picker .connect-more-reactions { flex:0 0 20px; width:20px; height:22px; color:#294c58; border-radius:50%; background:#f1f6f7; font-size:1rem; font-weight:600; line-height:1; }
 .connect-reaction-picker .connect-more-reactions:hover { color:#fff; background:#186278; }
+.connect-message-row { contain:layout; }
+.connect-reaction-picker { position:absolute !important; display:flex !important; width:max-content; height:30px; }
+.connect-reaction-picker::after { display:none !important; }
+.connect-message-row p { color:#000 !important; }
+.connect-composer textarea { color:#000 !important; }
 .connect-message-more { display:grid; place-items:center; width:25px; height:25px; margin-left:auto; padding:0; color:#6d8992; border:0; border-radius:50%; background:transparent; cursor:pointer; font-size:0; }
 .connect-message-more::before { width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; content:""; transform:rotate(45deg) translateY(-2px); }
 .connect-message-row > div > header { padding-right:0; }

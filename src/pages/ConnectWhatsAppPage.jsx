@@ -4,17 +4,24 @@ import {
   BriefcaseBusiness,
   Copy,
   Edit3,
+  FileText,
   Globe2,
   GraduationCap,
+  Image,
   MessageCircle,
+  Mic,
+  Paperclip,
   Reply,
   Send,
+  Smile,
   Trash2,
   UsersRound,
+  X,
 } from "lucide-react";
 import LoadingState from "../components/LoadingState";
-import { deleteData, getData, patchData, postData } from "../services/api";
+import { deleteData, getData, patchData, postData, postFormData } from "../services/api";
 import { useAuthStore } from "../store/authStore";
+import { allConnectEmojis } from "../connectEmojis";
 
 const rows = (value) =>
   Array.isArray(value) ? value : Array.isArray(value?.data) ? value.data : [];
@@ -58,7 +65,9 @@ export default function ConnectWhatsAppPage() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [listOpen, setListOpen] = useState(true);
+  const [emojiOpen, setEmojiOpen] = useState(false), [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false), [attachmentAccept, setAttachmentAccept] = useState("*"), [attachments, setAttachments] = useState([]), [recording, setRecording] = useState(false);
   const touchStart = useRef(null);
+  const fileInputRef = useRef(null), recorderRef = useRef(null), chunksRef = useRef([]);
   const filtered = useMemo(
     () =>
       communities.filter((item) =>
@@ -95,13 +104,18 @@ export default function ConnectWhatsAppPage() {
   };
   const send = async (event) => {
     event.preventDefault();
-    if (!selected || !body.trim() || busy) return;
+    if (!selected || (!body.trim() && !attachments.length) || busy || recording) return;
     setBusy(true);
     try {
       const data = editing
         ? await patchData(`/connect/messages/${editing.id}`, {
             body: body.trim(),
           })
+        : attachments.length
+        ? await postFormData(
+            `/connect/communities/${encodeURIComponent(selected.slug)}/messages`,
+            (() => { const form = new FormData(); if (body.trim()) form.append("body", body.trim()); if (replyTo?.id) form.append("reply_to_message_id", replyTo.id); attachments.forEach((file) => form.append("attachments[]", file)); return form; })()
+          )
         : await postData(
             `/connect/communities/${encodeURIComponent(
               selected.slug
@@ -115,6 +129,7 @@ export default function ConnectWhatsAppPage() {
           : [...current, message]
       );
       setBody("");
+      setAttachments([]);
       setReplyTo(null);
       setEditing(null);
     } catch (exception) {
@@ -147,6 +162,9 @@ export default function ConnectWhatsAppPage() {
       setError(exception.message || "Reaction could not be saved.");
     }
   };
+  const chooseAttachmentType = (kind) => { const accepts = { photo: "image/*", document: ".pdf,.doc,.docx,.xls,.xlsx,.txt", audio: "audio/*" }; setAttachmentAccept(accepts[kind]); setAttachmentMenuOpen(false); requestAnimationFrame(() => fileInputRef.current?.click()); };
+  const chooseFiles = (event) => { setAttachments((current) => [...current, ...Array.from(event.target.files || [])].slice(0, 5)); event.target.value = ""; };
+  const startRecording = async () => { if (recording) { recorderRef.current?.stop(); return; } if (!navigator.mediaDevices?.getUserMedia) { setError("Voice recording is not supported on this device."); return; } try { const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const recorder = new MediaRecorder(stream); chunksRef.current = []; recorder.ondataavailable = (event) => event.data.size && chunksRef.current.push(event.data); recorder.onstop = () => { const file = new File(chunksRef.current, `voice-note-${Date.now()}.webm`, { type: recorder.mimeType || "audio/webm" }); setAttachments((current) => [...current, file].slice(0, 5)); stream.getTracks().forEach((track) => track.stop()); setRecording(false); }; recorderRef.current = recorder; recorder.start(); setRecording(true); } catch { setError("Microphone access was not granted."); } };
   useEffect(() => {
     void load();
   }, []);
@@ -281,10 +299,10 @@ export default function ConnectWhatsAppPage() {
                     </button>
                     {reactionId === message.id && (
                       <div className="connect-reaction-picker">
-                        {[...reactions, ...(moreReactionId === message.id ? moreReactions : [])].map((emoji) => (
+                        {(moreReactionId === message.id ? allConnectEmojis : reactions).map((emoji, index) => (
                           <button
                             type="button"
-                            key={emoji}
+                            key={`${emoji}-${index}`}
                             onClick={() => react(message, emoji)}
                           >
                             {emoji}
@@ -413,6 +431,13 @@ export default function ConnectWhatsAppPage() {
               </div>
             )}
             <form className="connect-composer" onSubmit={send}>
+              {attachments.length > 0 && <div className="connect-attachment-preview">{attachments.map((file, index) => <span className="connect-attachment-preview-item" key={`${file.name}-${index}`}><FileText size={14} />{file.name}<button type="button" onClick={() => setAttachments((current) => current.filter((_, item) => item !== index))} aria-label="Remove attachment"><X size={13} /></button></span>)}</div>}
+              {emojiOpen && <div className="connect-emoji-picker">{allConnectEmojis.map((emoji, index) => <button type="button" key={`${emoji}-${index}`} onClick={() => setBody((current) => `${current}${emoji}`)}>{emoji}</button>)}</div>}
+              <input ref={fileInputRef} type="file" hidden multiple accept={attachmentAccept} onChange={chooseFiles} />
+              <button type="button" className="connect-tool-button" onClick={() => setAttachmentMenuOpen((current) => !current)} aria-label="Attach files or images"><Paperclip size={18} /></button>
+              {attachmentMenuOpen && <div className="connect-attachment-menu"><button type="button" onClick={() => chooseAttachmentType("photo")}><Image size={17} /><span>Photo</span></button><button type="button" onClick={() => chooseAttachmentType("document")}><FileText size={17} /><span>Document</span></button><button type="button" onClick={() => chooseAttachmentType("audio")}><Mic size={17} /><span>Audio file</span></button></div>}
+              <button type="button" className={`connect-tool-button ${recording ? "is-recording" : ""}`} onClick={startRecording} aria-label={recording ? "Stop voice recording" : "Record voice note"}><Mic size={18} /></button>
+              <button type="button" className="connect-emoji-button" onClick={() => setEmojiOpen((current) => !current)} aria-label="Add emoji"><Smile size={19} /></button>
               <textarea
                 rows="1"
                 value={body}
@@ -422,7 +447,7 @@ export default function ConnectWhatsAppPage() {
               />
               <button
                 className="primary-button"
-                disabled={!body.trim() || busy}
+                disabled={(!body.trim() && !attachments.length) || busy || recording}
               >
                 <Send size={18} />
               </button>
