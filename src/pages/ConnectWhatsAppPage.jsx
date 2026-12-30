@@ -300,7 +300,11 @@ export default function ConnectWhatsAppPage() {
               className={`connect-message-list connect-message-list--${selected.slug}`}
             >
               {messages.map((message) => {
-                const mine = message.sender?.id === user?.id;
+                const senderId = message.sender?.id ?? message.sender_id;
+                const mine =
+                  senderId != null &&
+                  user?.id != null &&
+                  String(senderId) === String(user.id);
                 return (
                   <article
                     key={message.id}

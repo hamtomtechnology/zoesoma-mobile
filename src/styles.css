@@ -1736,6 +1736,9 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-message-reactions button.is-mine { background:#eaf8f5; border-color:#b9e2d8; }
 .connect-message-reactions button small { font-size:.64rem; font-weight:700; }
 .connect-message-row.is-mine .connect-message-reactions { left:auto; right:12px; }
+.connect-message-row { max-width:min(760px,100%); }
+.connect-message-row:not(.is-mine) { margin-left:0; margin-right:auto; }
+.connect-message-row > div { min-width:0; max-width:calc(100% - 37px); overflow-wrap:anywhere; }
 .connect-message-row p { color:#000 !important; }
 .connect-composer textarea { color:#000 !important; }
 .connect-message-more { display:grid; place-items:center; width:25px; height:25px; margin-left:auto; padding:0; color:#6d8992; border:0; border-radius:50%; background:transparent; cursor:pointer; font-size:0; }
@@ -1746,6 +1749,13 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-message-menu { z-index:30; }
 .connect-message-menu button { display:flex; align-items:center; gap:7px; padding:8px 9px; color:#315f70; border:0; border-radius:8px; background:transparent; cursor:pointer; font-size:.72rem; text-align:left; }
 .connect-message-menu button:hover { color:#fff; background:#186278; }
+@media (max-width:760px) {
+  .connect-message-row { width:100%; max-width:100%; }
+  .connect-message-row.is-mine { margin-left:auto; margin-right:0; }
+  .connect-message-row > div { width:fit-content; max-width:calc(100% - 35px); min-width:0; }
+  .connect-message-row p { overflow-wrap:anywhere; font-size:.92rem; }
+  .connect-message-row header { flex-wrap:wrap; gap:6px; }
+}
 .connect-reaction { margin: 5px 0 0; padding: 2px 5px; border: 0; border-radius: 10px; background: #fff2f2; font-size: .7rem; cursor: pointer; }
 .connect-composer { position: relative; }
 .connect-emoji-button { display: grid; place-items: center; width: 43px; height: 43px; color: #186278; border: 1px solid #c8dce1; border-radius: 12px; background: #f8fbfc; cursor: pointer; }
