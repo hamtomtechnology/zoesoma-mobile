@@ -25,6 +25,7 @@ import { allConnectEmojis } from "../connectEmojis";
 
 const rows = (value) =>
   Array.isArray(value) ? value : Array.isArray(value?.data) ? value.data : [];
+const chronologicalMessages = (value) => rows(value).slice().reverse();
 const reactions = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 const moreReactions = ["👏", "🔥", "🥰", "😎", "🎉", "✅", "💪", "🤝", "💯", "🌱", "🌟", "🤔"];
 const icon = (slug) => {
@@ -83,6 +84,7 @@ export default function ConnectWhatsAppPage() {
     [listOpen, setListOpen] = useState(true);
   const [emojiOpen, setEmojiOpen] = useState(false), [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false), [attachmentAccept, setAttachmentAccept] = useState("*"), [attachments, setAttachments] = useState([]), [recording, setRecording] = useState(false);
   const touchStart = useRef(null);
+  const messageListRef = useRef(null);
   const fileInputRef = useRef(null), recorderRef = useRef(null), chunksRef = useRef([]);
   const filtered = useMemo(
     () =>
@@ -105,15 +107,19 @@ export default function ConnectWhatsAppPage() {
     setListOpen(false);
     setMenuId(null);
     try {
-      setMessages(
-        rows(
-          await getData(
-            `/connect/communities/${encodeURIComponent(
-              community.slug
-            )}/messages?per_page=100`
-          )
+      const items = chronologicalMessages(
+        await getData(
+          `/connect/communities/${encodeURIComponent(
+            community.slug
+          )}/messages?per_page=100`
         )
       );
+      setMessages(items);
+      requestAnimationFrame(() => {
+        if (messageListRef.current) {
+          messageListRef.current.scrollTop = messageListRef.current.scrollHeight;
+        }
+      });
     } catch (exception) {
       setError(exception.message || "Conversation could not be opened.");
     }
@@ -144,6 +150,11 @@ export default function ConnectWhatsAppPage() {
           ? current.map((item) => (item.id === message.id ? message : item))
           : [...current, message]
       );
+      requestAnimationFrame(() => {
+        if (messageListRef.current) {
+          messageListRef.current.scrollTop = messageListRef.current.scrollHeight;
+        }
+      });
       setBody("");
       setAttachments([]);
       setReplyTo(null);
@@ -177,7 +188,7 @@ export default function ConnectWhatsAppPage() {
         const refreshed = await getData(
           `/connect/communities/${encodeURIComponent(selected.slug)}/messages?per_page=100`
         );
-        setMessages(rows(refreshed));
+        setMessages(chronologicalMessages(refreshed));
       } catch {
         // Keep the successful reaction; the next conversation refresh will sync the totals.
       }
@@ -213,7 +224,19 @@ export default function ConnectWhatsAppPage() {
         const response = await getData(
           `/connect/communities/${encodeURIComponent(selected.slug)}/messages?per_page=100`
         );
-        if (!stopped) setMessages(rows(response));
+        if (!stopped) {
+          const items = chronologicalMessages(response);
+          const list = messageListRef.current;
+          const wasNearBottom = list && list.scrollHeight - list.scrollTop - list.clientHeight < 110;
+          setMessages(items);
+          if (wasNearBottom) {
+            requestAnimationFrame(() => {
+              if (messageListRef.current) {
+                messageListRef.current.scrollTop = messageListRef.current.scrollHeight;
+              }
+            });
+          }
+        }
       } catch {
         // Keep the current conversation visible during temporary network loss.
       } finally {
@@ -323,6 +346,7 @@ export default function ConnectWhatsAppPage() {
               </div>
             </header>
             <div
+              ref={messageListRef}
               className={`connect-message-list connect-message-list--${selected.slug}`}
             >
               {messages.map((message) => {

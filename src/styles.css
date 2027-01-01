@@ -1730,6 +1730,7 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-reaction-picker::after { display:none !important; }
 .connect-message-row:has(.connect-reaction-picker) { z-index:25; }
 .connect-reaction-picker { top:auto; bottom:calc(100% - 3px); z-index:30; }
+.connect-message-row:not(.is-mine) .connect-reaction-picker { left:auto; right:0; transform:translateX(65%); }
 .connect-message-row:has(.connect-message-reactions) { margin-bottom:30px; }
 .connect-message-reactions { position:absolute; z-index:5; left:12px; bottom:-14px; display:flex; align-items:center; gap:3px; max-width:min(210px,calc(100vw - 70px)); }
 .connect-message-reactions button { display:inline-flex; align-items:center; justify-content:center; gap:3px; min-width:27px; height:24px; padding:2px 6px; color:#172b32; border:1px solid rgba(212,225,228,.94); border-radius:14px; background:#fff; box-shadow:0 2px 6px rgba(10,34,43,.18); cursor:pointer; font-size:.88rem; line-height:1; }
