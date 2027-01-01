@@ -483,6 +483,19 @@ export default function ConnectWhatsAppPage() {
                             <Copy size={14} />
                             Copy
                           </button>
+                          {!mine && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReactionId(message.id);
+                                setMoreReactionId(null);
+                                setMenuId(null);
+                              }}
+                            >
+                              <Smile size={14} />
+                              React
+                            </button>
+                          )}
                           {mine && (
                             <>
                               <button

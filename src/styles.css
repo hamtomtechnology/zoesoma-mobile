@@ -1746,6 +1746,8 @@ h2 { margin-bottom: 8px; font-size: clamp(1.25rem, 3.5vw, 1.75rem); letter-spaci
 .connect-message-more::before { width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; content:""; transform:rotate(45deg) translateY(-2px); }
 .connect-message-row > div > header { padding-right:0; }
 .connect-message-menu { position:absolute; z-index:6; top:27px; right:4px; display:grid; min-width:118px; padding:5px; border:1px solid #d7e8ec; border-radius:12px; background:#fff; box-shadow:0 10px 25px rgba(18,58,80,.2); }
+.connect-message-row:not(.is-mine) .connect-message-menu { left:4px; right:auto; }
+.connect-message-row.is-mine .connect-message-menu { left:auto; right:4px; }
 .connect-message-row:has(.connect-message-menu) { z-index:20; }
 .connect-message-menu { z-index:30; }
 .connect-message-menu button { display:flex; align-items:center; gap:7px; padding:8px 9px; color:#315f70; border:0; border-radius:8px; background:transparent; cursor:pointer; font-size:.72rem; text-align:left; }

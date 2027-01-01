@@ -64,7 +64,7 @@ const adminLinks = [
 const roleLinks = {
   network_user: [
     ["home", "Dashboard", Home],
-    ["connect", "Connect", MessageCircle],
+    ["connect", "ZoeSoma Connect", MessageCircle],
     ["admin-support", "Message Admin", MessageCircle],
     ["register-client", "Register Client", UserPlus],
     ["clients", "My Clients", UsersRound],
@@ -81,7 +81,7 @@ const roleLinks = {
   ],
   client: [
     ["home", "Home", Home],
-    ["connect", "Connect", MessageCircle],
+    ["connect", "ZoeSoma Connect", MessageCircle],
     ["admin-support", "Message Admin", MessageCircle],
     ["projects", "Projects", Layers3],
     ["subscription", "Subscription & Receipts", CreditCard],
@@ -90,7 +90,7 @@ const roleLinks = {
   ],
   student: [
     ["home", "Dashboard", Home],
-    ["connect", "Connect", MessageCircle],
+    ["connect", "ZoeSoma Connect", MessageCircle],
     ["admin-support", "Message Admin", MessageCircle],
     ["extra-lessons", "Extra Lessons", GraduationCap],
     ["messages", "Messages", MessageCircle],
@@ -104,7 +104,7 @@ const roleLinks = {
   ],
   teacher: [
     ["teacher-dashboard", "Dashboard", Home],
-    ["connect", "Connect", MessageCircle],
+    ["connect", "ZoeSoma Connect", MessageCircle],
     ["admin-support", "Message Admin", MessageCircle],
     ["teacher-profile", "My Profile", UserRound],
     ["teacher-requests", "Student Requests", ClipboardCheck],
@@ -115,21 +115,21 @@ const roleLinks = {
   ],
   shop_operator: [
     ["home", "Home", Home],
-    ["connect", "Connect", MessageCircle],
+    ["connect", "ZoeSoma Connect", MessageCircle],
     ["admin-support", "Message Admin", MessageCircle],
     ["shop", "Shop", ShoppingBag],
     ["account", "Account", UserRound],
   ],
   franchise_manager: [
     ["home", "Home", Home],
-    ["connect", "Connect", MessageCircle],
+    ["connect", "ZoeSoma Connect", MessageCircle],
     ["admin-support", "Message Admin", MessageCircle],
     ["shop", "Shop", ShoppingBag],
     ["account", "Account", UserRound],
   ],
   news_admin: [
     ["home", "Home", Home],
-    ["connect", "Connect", MessageCircle],
+    ["connect", "ZoeSoma Connect", MessageCircle],
     ["admin-support", "Message Admin", MessageCircle],
     ["admin-news", "News", Newspaper],
     ["account", "Account", UserRound],
